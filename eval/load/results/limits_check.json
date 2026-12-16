@@ -1,0 +1,19 @@
+{
+ "session_limit": {
+  "answered_before_limit": 15,
+  "retry_after_s": "58",
+  "languages": [
+   "en",
+   "hi",
+   "hinglish"
+  ],
+  "message_en": "You're sending messages very quickly. Please wait 58 seconds and try again."
+ },
+ "new_sessions_per_ip": {
+  "allowed": 19,
+  "then": [
+   429
+  ]
+ },
+ "polite": true
+}

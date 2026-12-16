@@ -1,0 +1,27 @@
+50 questions, dev split, index 20261214T170217Z
+
+a) plain RRF                       R@1 0.42  R@5 0.71  MRR 0.562  median 182 ms  max 240 ms
+    category:faq           n=19  R@1 0.32  R@5 0.68  MRR 0.478
+    category:fees          n= 8  R@1 0.75  R@5 0.88  MRR 0.792
+    category:lost_card     n= 6  R@1 0.17  R@5 0.50  MRR 0.322
+    category:multi_page    n= 4  R@1 0.25  R@5 0.62  MRR 0.625
+    category:product       n= 4  R@1 0.75  R@5 1.00  MRR 0.833
+    category:rates         n= 4  R@1 0.50  R@5 0.75  MRR 0.562
+    category:typo          n= 5  R@1 0.40  R@5 0.60  MRR 0.533
+    lang:en                n=24  R@1 0.48  R@5 0.73  MRR 0.610
+    lang:hi                n= 9  R@1 0.33  R@5 1.00  MRR 0.574
+    lang:hinglish          n=17  R@1 0.38  R@5 0.53  MRR 0.487
+    nothing correct in top 5: r001 r014 r016 r017 r019 r023 r028 r034 r036 r039 r041 r056 r058 r062
+
+b) weighted                        R@1 0.38  R@5 0.71  MRR 0.534  median 183 ms  max 222 ms
+    category:faq           n=19  R@1 0.32  R@5 0.68  MRR 0.466
+    category:fees          n= 8  R@1 0.62  R@5 0.88  MRR 0.719
+    category:lost_card     n= 6  R@1 0.17  R@5 0.50  MRR 0.306
+    category:multi_page    n= 4  R@1 0.25  R@5 0.62  MRR 0.625
+    category:product       n= 4  R@1 0.75  R@5 1.00  MRR 0.833
+    category:rates         n= 4  R@1 0.25  R@5 0.75  MRR 0.438
+    category:typo          n= 5  R@1 0.40  R@5 0.60  MRR 0.533
+    lang:en                n=24  R@1 0.44  R@5 0.73  MRR 0.583
+    lang:hi                n= 9  R@1 0.33  R@5 1.00  MRR 0.574
+    lang:hinglish          n=17  R@1 0.32  R@5 0.53  MRR 0.443
+    nothing correct in top 5: r001 r014 r016 r017 r019 r023 r028 r034 r037 r039 r041 r056 r058 r062

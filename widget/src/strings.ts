@@ -1,0 +1,133 @@
+import type { Lang } from "./api.js";
+
+const en = {
+  open: "Ask AU Saathi",
+  title: "AU Saathi",
+  close: "Close chat",
+  language: "Language",
+  auto: "Auto",
+  greeting: "Hello! Ask me about AU Small Finance Bank's accounts, cards, rates and services.",
+  privacy: "Never share your OTP, PIN, CVV, password or card number here.",
+  placeholder: "Type your question",
+  send: "Send",
+  thinking: "Looking through AU's pages…",
+  conversation: "Conversation",
+  suggested: "Suggested questions",
+  followUps: "You can also ask",
+  sources: "Sources",
+  source: "Source",
+  verified: "Verified on",
+  newTab: "opens in a new tab",
+  pages: "Pages on this topic",
+  you: "You",
+  helpful: "Was this helpful?",
+  up: "Helpful",
+  down: "Not helpful",
+  comment: "What could be better? (optional)",
+  sendComment: "Send comment",
+  thanks: "Thank you for your feedback.",
+  listen: "Speak your question. Your browser's speech service turns it into text.",
+  stopListening: "Stop listening",
+  listening: "Listening…",
+  micError: "I couldn't hear you. Please check the microphone permission or type instead.",
+  offline: "I can't reach the assistant right now. Please try again in a minute.",
+  blocked: "The assistant is not set up for this website.",
+  questions: [
+    "What is the FD rate for 1 year?",
+    "How do I block my debit card?",
+    "Compare AU Value and AU Shakti Savings Account fees",
+    "How do I open an account from home?",
+  ],
+};
+
+export type Strings = typeof en;
+
+const hi: Strings = {
+  open: "AU Saathi से पूछें",
+  title: "AU Saathi",
+  close: "चैट बंद करें",
+  language: "भाषा",
+  auto: "अपने आप",
+  greeting: "नमस्ते! AU Small Finance Bank के खातों, कार्ड, दरों और सेवाओं के बारे में पूछें।",
+  privacy: "अपना OTP, PIN, CVV, पासवर्ड या कार्ड नंबर यहाँ कभी साझा न करें।",
+  placeholder: "अपना सवाल लिखें",
+  send: "भेजें",
+  thinking: "AU के पेजों में खोज रहे हैं…",
+  conversation: "बातचीत",
+  suggested: "सुझाए गए सवाल",
+  followUps: "आप यह भी पूछ सकते हैं",
+  sources: "स्रोत",
+  source: "स्रोत",
+  verified: "जाँच की तारीख",
+  newTab: "नए टैब में खुलेगा",
+  pages: "इस विषय के पेज",
+  you: "आप",
+  helpful: "क्या यह मददगार था?",
+  up: "मददगार",
+  down: "मददगार नहीं",
+  comment: "क्या बेहतर हो सकता है? (वैकल्पिक)",
+  sendComment: "टिप्पणी भेजें",
+  thanks: "आपकी राय के लिए धन्यवाद।",
+  listen: "अपना सवाल बोलें। आपके ब्राउज़र की स्पीच सेवा इसे लिखती है।",
+  stopListening: "सुनना बंद करें",
+  listening: "सुन रहे हैं…",
+  micError: "आवाज़ नहीं सुनाई दी। माइक्रोफ़ोन की अनुमति देखें या लिखकर पूछें।",
+  offline: "अभी सहायक से संपर्क नहीं हो पा रहा। एक मिनट बाद फिर कोशिश करें।",
+  blocked: "यह सहायक इस वेबसाइट के लिए सेट नहीं है।",
+  questions: [
+    "1 साल की FD दर क्या है?",
+    "डेबिट कार्ड कैसे ब्लॉक करें?",
+    "AU Value और AU Shakti Savings Account के शुल्क की तुलना करें",
+    "घर बैठे खाता कैसे खोलें?",
+  ],
+};
+
+const hinglish: Strings = {
+  open: "AU Saathi se poochein",
+  title: "AU Saathi",
+  close: "Chat band karein",
+  language: "Bhasha",
+  auto: "Auto",
+  greeting: "Namaste! AU Small Finance Bank ke accounts, cards, rates aur services ke baare me poochein.",
+  privacy: "Apna OTP, PIN, CVV, password ya card number yahan kabhi share na karein.",
+  placeholder: "Apna sawaal likhein",
+  send: "Bhejein",
+  thinking: "AU ke pages me dhoondh rahe hain…",
+  conversation: "Baatcheet",
+  suggested: "Sujhaye gaye sawaal",
+  followUps: "Aap ye bhi pooch sakte hain",
+  sources: "Sources",
+  source: "Source",
+  verified: "Verified on",
+  newTab: "naye tab me khulega",
+  pages: "Is topic ke pages",
+  you: "Aap",
+  helpful: "Kya ye helpful tha?",
+  up: "Helpful",
+  down: "Helpful nahi",
+  comment: "Kya behtar ho sakta hai? (optional)",
+  sendComment: "Comment bhejein",
+  thanks: "Aapke feedback ke liye dhanyavaad.",
+  listen: "Apna sawaal bolein. Aapke browser ki speech service ise text me badalti hai.",
+  stopListening: "Sunna band karein",
+  listening: "Sun rahe hain…",
+  micError: "Awaaz nahi aayi. Microphone permission check karein ya type karein.",
+  offline: "Abhi assistant se connect nahi ho pa raha. Ek minute baad phir try karein.",
+  blocked: "Ye assistant is website ke liye set nahi hai.",
+  questions: [
+    "1 saal ki FD ka rate kya hai?",
+    "Debit card kaise block karein?",
+    "AU Value aur AU Shakti Savings Account ki fees compare karein",
+    "Ghar baithe account kaise kholein?",
+  ],
+};
+
+export const STRINGS: Record<Lang, Strings> = { en, hi, hinglish };
+/** For the lang attribute, so screen readers pick the right voice. */
+export const BCP47: Record<Lang, string> = { en: "en-IN", hi: "hi", hinglish: "hi-Latn" };
+
+export function formatDate(iso: string, lang: Lang): string {
+  const date = new Date(iso.slice(0, 10) + "T00:00:00Z");
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}

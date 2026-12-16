@@ -1,0 +1,40 @@
+{
+  "name": "au-saathi-widget",
+  "version": "0.1.0",
+  "description": "Chat and search assistant for AU Small Finance Bank's website (AUreka hackathon prototype)",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./au-saathi.js": "./dist/au-saathi.js"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode embed && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "vite preview --outDir . --port 5173 --strictPort",
+    "prepack": "npm run build",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

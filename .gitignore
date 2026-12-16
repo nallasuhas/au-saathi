@@ -1,0 +1,18 @@
+.env
+data/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+eval/results/*.json
+!eval/results/.keep
+.DS_Store
+
+# Local only
+*.log
+logs/
+.pytest_cache/
+.cache/
+.vite/
+*.tsbuildinfo

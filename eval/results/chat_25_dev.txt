@@ -1,0 +1,91 @@
+## FD x5
+- For a 1-year (6 Months 1 Day to 12 Months) Senior Citizen Fixed Deposit under ₹3 Crore, the rate is 6.85% per annum with an annualized yield of 7.03% [1]. The monthly payout version for the same tenure is 6.81% p.a. [3]. These senior citizen rates apply only to resident Indian individuals aged 60 and above with a banking relationship with AU Small Finance Bank [2].
+- For a 1-year (6 Months 1 Day to 12 Months) senior citizen FD under ₹3 Crore, the rate is 6.85% p.a. with an annualized yield of 7.03% [1]. The monthly payout version for senior citizens is 6.81% p.a. [3]. These special rates apply only to resident Indian senior citizens (60 years and above) with a banking relationship with AU [2].
+- For Senior Citizen Fixed Deposits (amounts less than ₹3 Crore), the rate for 6 Months 1 Day to 12 Months is 6.85% per annum with an annualized yield of 7.03% [1]. If you choose a Monthly Payout FD instead, the senior citizen rate for the same tenure is 6.81% p.a. [3].
+- For the standard Senior Citizen Fixed Deposit (amounts less than ₹3 Crore), the rate for 6 Months 1 Day to 12 Months is 6.85% per annum with an annualized yield of 7.03% [1]. actually 6.81% per annum [3].
+See the source page for the exact figure: https://www.au.bank.in/interest-rates/fixed-deposit-interest-rates
+- For Senior Citizen Fixed Deposits (amounts less than ₹3 Crore), the rate for 6 Months 1 Day to 12 Months (1 year) is 6.85% per annum with an annualized yield of 7.03%, w.e.f. 10th June, 2026 [1]. Monthly payout senior citizen FDs for the same tenure earn 6.81% p.a. [3].
+needs a model 20 first_words_ms median 1843.5 p90 2547 max 2983
+needs a model 20 total_ms median 2195.5 p90 3827 max 4343
+cost 0.0137 dropped 0
+
+[info 2062/2062] yearly charge for the debit card on my AU Value savings account?
+   The annual fee for the AU Gold debit card on the AU Value Savings Account is INR 349 [1].
+
+[info 1578/1578] cost of replacing a lost card on the kids account
+   Replacement of a lost or stolen card on the AU Kids Savings Account costs INR 200 per instance [1].
+
+[info 1843/2093] women savings account me debit card ka saal ka kitna charge lagta hai
+   AU Women Savings Account me debit card annual fee INR 349 hai (AU Gold card, taxes inclusive) [2]. Yeh charge pehle saal card issuance date par aur baad me card anniversary date par automatically deduct hota hai [1].
+
+[info 2047/3092] किसान बचत खाते के डेबिट कार्ड की सालाना फीस कितनी है
+   AU Kisan Savings Account के RuPay Classic डेबिट कार्ड की सालाना फीस INR 349 है [1]. यह फीस (टैक्स सहित) पहले वर्ष में कार्ड जारी होने की तारीख पर और बाद के वर्षों में कार्ड एनिवर्सरी डेट पर खाते से अपने आप कट जाती है [2]. दूसरे डेबिट कार्ड वेरिएंट की फीस उसी कार्ड के अनुसार लागू होती है [2].
+
+[info 2218/2687] how much interest will my mother get on a 1 year FD, she is 65
+   For a 1-year (6 Months 1 Day to 12 Months) Senior Citizen Fixed Deposit under ₹3 Crore, the rate is 6.85% per annum with an annualized yield of 7.03% [1]. This applies to resident Indian senior citizens aged 60 and above with a banking relationship with AU [3]. If she prefers monthly payout, the senior citizen rate is 6.81% p.a. [2].
+
+[info 2140/2687] 3 saal ki FD pe kitna byaj milega
+   3 saal (30 Months 1 Day to 36 Months tenure) ki standard Retail FD pe interest rate 7.40% per annum hai, annualized yield 7.61% [3]. Senior Citizen ke liye rate 7.90% hai, yield 8.14% [2]. Monthly payout option pe rate 7.35% hai (senior citizens ke liye 7.85%) [1]. Agar aap ₹1 Crore 1 Thousand se ₹3 Crore tak ka non-callable FD book karte hain, to rate 7.50% hai [4].
+
+[info 1391/1952] I need last 6 months statement for my visa application
+   You can download a statement for a custom period on the AU 0101 App [3]. Steps: select Accounts, tap View Account Summary, choose custom period, then view or scroll down to download [3]. You can also filter by custom date and download in Excel/CSV/PDF format [7]. AU's pages here do not cover any special statement format for visa applications.
+
+[secure 672/2015] toll was deducted twice from my fastag
+   I can't see or change your account here.
+You can raise the issue by contacting AU's Customer Service Desk at 1800 1200 1200 [1]. You can first check the toll deductions in the Transactions list under 'FASTag Recharge' on the AU 0101 App [1].
+
+[info 1734/1984] stop a cheque I already gave to someone
+   You can stop a cheque on the AU 0101 App: log in, click 'Service Request', then 'Cheque Service Request', then 'Stop Cheque', enter the cheque number, click 'Find Status', then click 'Stop Cheque' [2]. On the AU 0101 Business App: log in, click the services icon on the bottom right, select Raise New Request, and under Cheque Services select Stop Cheque [1].
+
+[info 1827/2000] is NEFT available on Sunday night
+   Yes, NEFT is available 24*7, except for a brief daily maintenance window at night when it is temporarily unavailable [1]. During that window, you can use IMPS or UPI for real-time transfers [1].
+
+[info 2092/3827] atm pin bhul gaya naya pin kaise banau
+   ATM se ya website se naya Debit Card PIN bana sakte hain.
+
+- ATM par: card insert karke authenticate karein, screen par 'set your Debit Card GREEN PIN' option chunein, registered mobile par 6-digit OTP aayega, OTP enter karke naya 4-digit PIN set karein [6].
+- Website par: PIN update page par 16-digit card number aur expiry details bharein, Customer ID ke saath DOB ya PAN verification karein, OTP enter karke naya PIN
+
+[info 2547/2547] ek din me kitna paisa online bhej sakte hai
+   Online fund transfer ki daily limits: UPI INR 1 se INR 100,000 tak, IMPS aur NEFT INR 1 se INR 10,00,000 tak, aur RTGS INR 200,000 se INR 10,00,000 tak [1].
+
+[secure 1516/2141] fastag recharge kiya par paisa nahi aaya
+   Main yahan aapka account na dekh sakta hoon, na badal sakta hoon.
+Agar FASTag recharge fail ho gaya hai, to amount 24 hours ke andar aapke bank account me refund ho jayega [1]. Refund na mile to 1800 1200 1200 par call karein ya customercare@aubank.in par email karein [1].
+
+[info 1795/3077] ghar baithe khata kaise khole
+   Ghar baithe AU 0101 App se Savings Account khol sakte hain [1].
+
+Steps:
+- AU 0101 App mein Savings Account tab par click karein [1].
+- PAN aur Aadhaar details daal kar e-KYC verify karein [1].
+- Personal aur income details confirm karein aur FATCA declaration submit karein [1].
+- Apna Savings Account aur Branch choose karke details confirm karein aur account fund karein [1].
+- Video Call par KYC abhi complete karein 
+
+[info 1672/2250] मुझे ओटीपी नहीं आ रहा है
+   OTP न आना नेटवर्क की समस्या से हो सकता है। Flight Mode चालू करें और कुछ मिनट बाद बंद करें, या फोन रीस्टार्ट करें [1]. समस्या बनी रहे तो 1800 1200 1200 पर कॉल करें [1].
+
+[info 1562/2702] दोबारा केवाईसी कैसे करवाएं
+   Re-KYC आप AU 0101 App से कर सकते हैं। इसके लिए ये चरण अपनाएं [2]:
+- AU 0101 App में लॉग इन करें [2]
+- होमपेज पर 'Service Request' पर क्लिक करें [2]
+- 'Re-KYC' पर क्लिक करें [2]
+- 'Apply for Re-KYC' पर क्लिक करें [2]
+
+Business App का उपयोग करने पर: लॉग इन करें, नीचे दाईं ओर services आइकन पर क्लिक करें, फिर Re-KYC चुनें [1]।
+
+[info 2015/2030] term insurance from kotak, what payout choices are there
+   Kotak e-Term offers 3 payout options: Immediate Payout, Level Recurring Payout, and Increasing Recurring Payout [1].
+
+[info 1937/3077] रुपे क्लासिक डेबिट कार्ड के लिए आवेदन कैसे करें
+   RuPay Classic Debit Card के लिए आप इस तरह आवेदन कर सकते हैं [1]:
+- अपने नज़दीकी AU Small Finance Bank ब्रांच जाएँ और आवेदन फॉर्म लेकर भरकर जमा करें [1]।
+- या 1800-1200-1200 पर कॉल करें या customercare@aubank.in पर ईमेल करें [1]।
+- पात्रता: आपके पास AU का मौजूदा Savings Account होना चाहिए [1]।
+
+[info 2983/4343] fd kholni hai aur tds se bachne ka form bhi bharna hai
+   FD open karne ke liye AU 0101 App par login karke FD/RD, phir Open FD/RD select karein [3]. Non-customer PAN aur Aadhaar se e-KYC karke bhi FD khol sakte hain [1]. TDS avoid karne ke liye Form 121 submit karein [13].
+
+[info 1844/2094] acount statment downlod
+   You can download your account statement on the AU 0101 App: login, go to Accounts, select your account, choose the date range, and click Download Statement [1]. You can also filter by month, transaction type, or amount range before downloading [4]. To choose a format, after applying filters click Download and pick Excel/CSV/PDF [3].

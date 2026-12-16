@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>AU Saathi widget demo</title>
+    <style>
+      body { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 6rem; font: 1rem/1.6 system-ui, sans-serif; color: #222; background: #fafafa; }
+      pre { padding: 1rem; border: 1px solid #ccc; border-radius: 0.5rem; background: #fff; overflow-x: auto; }
+      .notice { padding: 0.75rem 1rem; border-left: 4px solid #555; background: #eee; }
+    </style>
+  </head>
+  <body>
+    <h1>AU Saathi widget demo</h1>
+    <p class="notice">
+      This is a hackathon team's test page. It is not a website of AU Small Finance Bank. Do not enter real account details.
+    </p>
+    <p>Open the assistant with the button in the corner. There are two ways to add it to a site.</p>
+
+    <h2>Option 1: one script tag</h2>
+    <p>Works on any site. The page loads first, and nothing on it moves.</p>
+    <pre tabindex="0"><code>&lt;script defer src="https://your-cdn.example/au-saathi.js"
+  data-api="https://your-api.example"
+  data-site-key="demo-public-key"
+  data-position="bottom-right"
+  data-primary-color="#5b2483"
+  data-lang="auto"&gt;&lt;/script&gt;</code></pre>
+
+    <h2>Option 2: npm package</h2>
+    <p>For sites built with React, Angular, Vue or similar.</p>
+    <pre tabindex="0"><code>import { mount } from "au-saathi-widget";
+
+const widget = mount({
+  api: "https://your-api.example",
+  siteKey: "demo-public-key",
+  position: "bottom-right",
+  primaryColor: "#5b2483",
+  lang: "auto",
+});
+// widget.open(), widget.close(), widget.remove()</code></pre>
+
+    <script defer src="../dist/au-saathi.js" data-api="http://localhost:8000" data-site-key="demo-public-key"
+      data-position="bottom-right" data-primary-color="#5b2483" data-lang="auto"></script>
+  </body>
+</html>

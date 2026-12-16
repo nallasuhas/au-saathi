@@ -1,0 +1,14 @@
+12 questions, hidden split, index 20261214T194531Z
+
+default                            R@1 0.46  R@5 0.96  MRR 0.701  median 376 ms  max 757 ms
+    category:faq           n= 5  R@1 0.40  R@5 1.00  MRR 0.700
+    category:fees          n= 2  R@1 0.50  R@5 1.00  MRR 0.667
+    category:lost_card     n= 1  R@1 0.00  R@5 1.00  MRR 0.250
+    category:multi_page    n= 1  R@1 0.50  R@5 0.50  MRR 1.000
+    category:product       n= 1  R@1 1.00  R@5 1.00  MRR 1.000
+    category:rates         n= 1  R@1 1.00  R@5 1.00  MRR 1.000
+    category:typo          n= 1  R@1 0.00  R@5 1.00  MRR 0.333
+    lang:en                n= 7  R@1 0.36  R@5 0.93  MRR 0.667
+    lang:hi                n= 2  R@1 0.50  R@5 1.00  MRR 0.625
+    lang:hinglish          n= 3  R@1 0.67  R@5 1.00  MRR 0.833
+    nothing correct in top 5: none

@@ -1,0 +1,14 @@
+50 questions, dev split, index 20261214T194531Z
+
+default                            R@1 0.68  R@5 0.97  MRR 0.817  median 1901 ms  max 11176 ms
+    category:faq           n=19  R@1 0.79  R@5 1.00  MRR 0.877
+    category:fees          n= 8  R@1 0.88  R@5 1.00  MRR 0.938
+    category:lost_card     n= 6  R@1 0.17  R@5 1.00  MRR 0.492
+    category:multi_page    n= 4  R@1 0.25  R@5 0.62  MRR 0.675
+    category:product       n= 4  R@1 1.00  R@5 1.00  MRR 1.000
+    category:rates         n= 4  R@1 0.75  R@5 1.00  MRR 0.833
+    category:typo          n= 5  R@1 0.60  R@5 1.00  MRR 0.740
+    lang:en                n=24  R@1 0.69  R@5 0.96  MRR 0.799
+    lang:hi                n= 9  R@1 0.78  R@5 1.00  MRR 0.889
+    lang:hinglish          n=17  R@1 0.62  R@5 0.97  MRR 0.804
+    nothing correct in top 5: none

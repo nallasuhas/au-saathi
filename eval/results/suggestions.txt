@@ -1,0 +1,79 @@
+ok   [info] What is the FD rate for 1 year?
+       'For a 1-year Domestic/NRE/NRO Retail FD (under ₹3 Crore), the rate is 6.35% p.a. with an annualized yield of 6.50% [3]. Senior citizens get 6.85% p.a. with a yield of 7.03% for the same tenure [1]. Monthly payout FDs earn 6.32% (R'
+ok   [lost_debit_card] How do I block my debit card?
+       "Please block it right away.\n- Debit card: log in to the AU 0101 app, tap 'Debit Card', then 'Block this Card'. [1]\n- Call AU banking services (toll-free): 1800 1200 1200, 1800 26 66677, 1800 313 313 [2]"
+ok   [info] Compare AU Value and AU Shakti Savings Account fees
+       'AU Value Savings Account needs INR 10,000 AMB in urban branches or INR 5,000 in core branches; AU Shakti Savings Account has nil AMB [1][2]. Non-maintenance fee is 6% of shortfall, max INR 600 urban or INR 300 core for AU Value, a'
+ok   [info] How do I open an account from home?
+       'You can open a Savings Account from home using the AU 0101 App with Video KYC [1].\n\nSteps:\n- Click on the Savings Account tab on AU 0101 App [1].\n- Enter PAN & Aadhaar details for e-KYC [1].\n- Confirm personal and income details &'
+ok   [info] 1 साल की FD दर क्या है?
+       '1 साल (6 Months 1 Day to 12 Months) की standard Retail FD दर 6.35% प्रति वर्ष है, annualized yield 6.50% (₹3 करोड़ से कम राशि) [4]। Senior Citizen के लिए यह 6.85% है, yield 7.03% [1]। Monthly payout FD में दर 6.32% (Senior Citizen'
+ok   [lost_debit_card] डेबिट कार्ड कैसे ब्लॉक करें?
+       "कृपया इसे तुरंत ब्लॉक करें।\n- डेबिट कार्ड: AU 0101 ऐप में लॉग इन करें, 'Debit Card' पर टैप करें, फिर 'Block this Card' चुनें। [1]\n- AU बैंकिंग सेवा को कॉल करें (टोल-फ्री): 1800 1200 1200, 1800 26 66677, 1800 313 313 [2]"
+ok   [info] AU Value और AU Shakti Savings Account के शुल्क की तुलना करें
+       'AU Value Savings Account में Urban शाखा पर न्यूनतम औसत मासिक शेष ₹10,000 या ₹1,00,000 की FD चाहिए, जबकि AU Shakti Savings Account में AMB शून्य है [1][2]। AU Value का डेबिट कार्ड वार्षिक शुल्क ₹349 है, AU Shakti का पहले वर्ष ₹280 '
+ok   [info] घर बैठे खाता कैसे खोलें?
+       'AU 0101 App से घर बैठे Savings Account खोल सकते हैं [1].\n\n- App में Savings Account टैब पर क्लिक करें [1].\n- PAN और Aadhaar डालकर e-KYC करें, फिर personal/income details और FATCA declaration भरें [1].\n- Savings Account और Branch च'
+ok   [info] 1 saal ki FD ka rate kya hai?
+       '1 saal (6 Months 1 Day to 12 Months) ki standard Retail FD ka rate 6.35% per annum hai, annualized yield 6.50% [4]. Senior Citizen ke liye rate 6.85% hai, yield 7.03% [2]. Monthly payout FD me Resident ko 6.32% aur Senior Citizen '
+ok   [lost_debit_card] Debit card kaise block karein?
+       "Kripya ise turant block karein.\n- Debit card: AU 0101 app me login karein, 'Debit Card' par tap karein, phir 'Block this Card' chunein. [1]\n- AU banking services ko call karein (toll-free): 1800 1200 1200, 1800 26 66677, 1800 313 "
+ok   [info] AU Value aur AU Shakti Savings Account ki fees compare karein
+       'AU Value Savings Account ka minimum average monthly balance Urban branches mein INR 10,000 ya INR 1,00,000 ki FD hai, jabki AU Shakti Savings Account mein yeh Nil hai [1][2]. Non-maintenance fee AU Value mein Urban branches par 6%'
+ok   [info] Ghar baithe account kaise kholein?
+       'AU 0101 App se ghar baithe Savings Account khul sakta hai, Min KYC ya Full KYC option ke saath [1].\n\n- AU 0101 App me Savings Account tab par click karein [1].\n- PAN aur Aadhaar details daal kar e-KYC karein [1].\n- Personal aur in'
+ok   [info] How do I apply for a RuPay Classic debit card?
+       'You can apply by visiting your nearest AU Small Finance Bank branch, filling the application form, and submitting it [1]. Alternatively, call 1800-1200-1200 or email customercare@aubank.in for more information [1]. You need an exi'
+ok   [info] What does a replacement debit card cost on AU Value Savings Account?
+       'A replacement of a lost or stolen debit card on the AU Value Savings Account costs INR 200 per instance [1].'
+ok   [info] RuPay Classic debit card kaise apply karu?
+       'RuPay Classic Debit Card apply karne ke liye apne nazdeeki AU Small Finance Bank branch se application form lekar, bharkar submit kar dein [1]. Ya phir 1800-1200-1200 par call karke ya customercare@aubank.in par email karke detail'
+ok   [info] AU Value Savings Account me replacement debit card ki fee kitni hai?
+       'AU Value Savings Account me lost/stolen debit card replacement ki fee INR 200 / Instance hai [1].'
+ok   [info] RuPay Classic डेबिट कार्ड के लिए आवेदन कैसे करें?
+       'RuPay Classic Debit Card के लिए आप नज़दीकी AU Small Finance Bank branch से application form लेकर भरकर जमा कर सकते हैं [1]. वैकल्पिक रूप से 1800-1200-1200 पर कॉल करें या customercare@aubank.in पर ईमेल करें [1]. इसके लिए आपके पास AU'
+ok   [info] AU Value Savings Account में डेबिट कार्ड बदलने का शुल्क कितना है?
+       'AU Value Savings Account में खोया/चोरी हुआ डेबिट कार्ड बदलने का शुल्क INR 200 प्रति बार है [1]। क्षतिग्रस्त कार्ड का रिप्लेसमेंट मुफ्त है [8]।'
+ok   [info] What is the minimum balance for this account?
+       'For the AU Value Savings Account, the minimum Average Monthly Balance is INR 10,000 at Urban branches or a Fixed Deposit of INR 1,00,000; at Core branches it is INR 5,000 or a Fixed Deposit of INR 50,000 [1].'
+ok   [info] What are the cash deposit charges for this account?
+       'For the AU Value Savings Account, cash deposit is free up to 5 transactions or INR 2 Lakhs per month, whichever is earlier; after that, INR 5 / 1000 (Min. INR 100) [5]. Deposits through branches, ATMs/CDMs and AEPS are aggregated '
+ok   [info] Is account ka minimum balance kitna hai?
+       'AU Value Savings Account mein AMB Urban branches ke liye INR 10,000 (ya FD INR 1,00,000) aur Core branches ke liye INR 5,000 (ya FD INR 50,000) hai [1].'
+ok   [info] Is account me cash deposit charges kitne hain?
+       'AU Value Savings Account mein cash deposit free hai up to 5 transactions ya INR 2 Lakhs per month, jo pehle ho [7]. Uske baad INR 5 / 1000 (Min. INR 100) lagta hai [7]. Branch, ATM/CDM aur AEPS channels ke deposits milakar count h'
+ok   [info] इस खाते का न्यूनतम बैलेंस कितना है?
+       'AU Value Savings Account में न्यूनतम औसत मासिक बैलेंस (AMB) Urban Branches में INR 10,000 या INR 1,00,000 का Fixed Deposit, और Core Branches में INR 5,000 या INR 50,000 का Fixed Deposit है [1]।'
+ok   [info] इस खाते में नकद जमा शुल्क कितना है?
+       'AU Value Savings Account में कैश डिपॉजिट महीने में 5 ट्रांजैक्शन या INR 2 Lakhs तक फ्री है, जो भी पहले हो [7]. उसके बाद INR 5 / 1000 (Min. INR 100) चार्ज लगता है [7]. यह चार्ज Branch, ATM/CDM और AEPS से किए गए डिपॉजिट को मिलाकर लग'
+ok   [info] What is the rate for 2 years?
+       'For a 2-year FD (18 months 1 day to 24 months) under the standard Domestic, NRE & NRE Retail FD (below ₹3 Crore), the rate is 7.00% p.a. with an annualized yield of 7.19% [1]. Senior citizens get 7.50% p.a. with a yield of 7.71% ['
+ok   [info] What is the senior citizen FD rate for 3 years?
+       'For the standard Senior Citizen Fixed Deposit (amounts less than ₹3 Crore), the rate for 30 Months 1 Day to 36 Months is 7.90% per annum with an annualized yield of 8.14% [1]. If you want monthly payout, the senior citizen rate is'
+ok   [info] How do I open an FD in the app?
+       'You can open an FD on the AU 0101 App by logging in, tapping FD/RD, and selecting Open FD/RD [2].\n\nSteps:\n- Login to AU 0101 App and tap on FD/RD, then select Open FD/RD [2].\n- Select Product, enter Deposit Amount, select Interest'
+ok   [info] 2 saal ke liye rate kya hai?
+       '2 saal (18 months 1 day to 24 months) ke standard Retail FD rate 7.00% per annum hai, annualized yield 7.19% (amounts ₹3 Crore se kam, w.e.f. 1st September 2026) [2]. Senior Citizens ke liye yeh 7.50% hai, yield 7.71% [1]. Monthly'
+ok   [info] Senior citizen ke liye 3 saal ka FD rate?
+       'Senior Citizen FD (₹3 crore se kam) ke 30 Months 1 Day to 36 Months tenure par rate 7.90% p.a. hai, annualized yield 8.14% [1]. Monthly payout option chahiye to senior citizen rate 7.85% p.a. hai [2].'
+ok   [info] App me FD kaise kholu?
+       'AU 0101 App par FD kholne ke liye: Login karein, FD/RD tap karein, "Open FD/RD" select karein [1]. Phir Product, Deposit Amount, Interest Pay-out Frequency, Deposit Period aur Debit Account chunein [1]. Next par click karke Maturi'
+ok   [info] 2 साल के लिए दर क्या है?
+       '2 साल (18 months 1 days to 24 months) के Retail FD (₹3 करोड़ से कम) पर ब्याज दर 7.00% प्रति वर्ष है, Annualized Yield 7.19% है [2]। Senior Citizen के लिए यह 7.50% प्रति वर्ष, Annualized Yield 7.71% है [1]। Monthly Payout FD में Re'
+ok   [info] वरिष्ठ नागरिक के लिए 3 साल की FD दर?
+       'Senior Citizen Fixed Deposit (₹3 Crore se kam) ke liye 30 Months 1 Day to 36 Months tenure par rate 7.90% per annum hai, annualized yield 8.14% [1]. Monthly payout option chunne par Senior Citizen rate 7.85% p.a. hai [2].'
+ok   [info] ऐप में FD कैसे खोलें?
+       'AU 0101 App में FD खोलने के लिए: Login करें, FD/RD पर टैप करें, "Open FD/RD" चुनें, Product, Deposit Amount, Interest Pay-Out Frequency, Deposit Period और Debit Account डालें, Next पर क्लिक करके Maturity Instructions और Nominee से'
+ok   [info] How do I check my account balance?
+       'Log in to the AU 0101 App or Net Banking, select the Accounts module on the home page, and you can view the balance for each of your savings and/or current accounts [1].'
+ok   [info] What are the AU helpline numbers?
+       "AU's banking services toll-free numbers are 1800 1200 1200, 1800 26 66677 and 1800 313 313 [1]. Credit card services: 1800 1200 1500 and +91-141 7141100 (for customers travelling overseas) [1]. Forex card: 1800 1200 1200 (toll-fre"
+ok   [info] Account balance kaise check karu?
+       'AU 0101 App ya Net Banking me login karke Accounts Module select karein, wahan har Savings/Current account ka balance dikh jayega [1].'
+ok   [info] AU helpline number kya hai?
+       'AU ka banking services toll-free number 1800 1200 1200 hai [1]. Credit card ke liye 1800 1200 1500 hai [1]. Forex card ke liye 1800 1200 1200 (toll-free) ya 1860 1200 1200 (non-toll-free) hai [1].'
+ok   [info] खाते का बैलेंस कैसे देखें?
+       'AU 0101 App या Net Banking में लॉग इन करें, फिर Home Page पर Accounts Module चुनें और अपने Savings या Current खातों का बैलेंस देखें [1]।'
+ok   [info] AU हेल्पलाइन नंबर क्या है?
+       'AU का Banking Services टोल-फ्री नंबर 1800 1200 1200 है [1]। अन्य नंबर: 1800 26 66677 और 1800 313 313 [1]। Credit Card के लिए 1800 1200 1500 डायल करें [1]।'
+0 suggestions without a proper answer
