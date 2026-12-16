@@ -161,7 +161,7 @@ class Assistant:
             return decision
         except Exception as exc:
             log.warning("Router model failed: %s", type(exc).__name__)
-            return router.Decision("info", text)
+            return router.fallback(text, history)
 
     # ---- one chat turn
 

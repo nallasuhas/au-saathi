@@ -709,3 +709,28 @@ def test_list_steps_borrow_the_citation_that_follows_them():
     assert list(lend_citations(["The fee is INR 999. ", "Done [1]."], passages)) == ["The fee is INR 999. ", "Done [1]."]
     # Nothing waits forever: uncited text at the end comes out as it was.
     assert list(lend_citations(["It costs INR 349."], passages)) == ["It costs INR 349."]
+
+
+def test_without_the_router_follow_ups_keep_their_context_and_advice_is_declined():
+    from api import router
+
+    history = [("What is the FD interest rate for senior citizens for 1 year?", "6.85% [1].")]
+    d = router.fallback("What about 3 years for them?", history)
+    assert d.route == "info" and d.question.startswith("What is the FD interest rate for senior citizens")
+    assert router.fallback("What about 3 years for them?", []).question == "What about 3 years for them?"
+    assert router.fallback("How do I reset my mPIN?", history).question == "How do I reset my mPIN?"
+    assert router.fallback("मुझे शेयर खरीदने चाहिए या म्यूचुअल फंड?", []).route == "advice"
+    assert router.fallback("mujhe IPO me paisa lagana chahiye kya?", []).route == "advice"
+    assert router.fallback("FD ka rate kya hai?", []).route == "info"
+
+
+def test_a_failed_router_falls_back_with_context(tmp_path):
+    class Down(FakeLLM):
+        def complete(self, *a, **k):
+            raise TimeoutError
+
+    llm = Down()
+    a = Assistant(FakeSearcher([]), llm, log_dir=tmp_path)
+    a.sessions.add("s", "What is the FD interest rate for senior citizens for 1 year?", "6.85% [1].")
+    decision = a._route("What about 3 years for them?", a.sessions.history("s"), [])
+    assert "senior citizens" in decision.question

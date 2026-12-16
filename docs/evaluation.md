@@ -85,42 +85,36 @@ Changes:
 - A figure cited to the wrong part of the right account's table is re-cited, never moved to another account (`api/numbers_guard.py`).
 - Numbered steps borrow the citation that follows them instead of being dropped.
 - Advice replies no longer link to a single product page.
+- If the routing model fails or is too slow (`router.fallback`), a follow-up is searched together with the previous question and
+  advice still gets the advice reply. Before, a slow model service made follow-ups lose the conversation and sent advice and
+  off-topic questions to search.
 
-Both columns use the new judge rule. Run: `eval/results/answers_v1_dev_20261216T112400Z`. Nebius timed out on 14 of its
-answers, so those 14 were asked again once it recovered (the first attempts are kept in `data/archive/`).
+All columns use the new judge rule. Run: `eval/results/answers_v1_dev_20261216T112400Z`. When Nebius timed out, the
+question was asked again once it recovered: 14 questions in the morning run, 1 in the final run. The first attempts are kept in `data/archive/`.
 
-| AU Saathi, development set | 14 Dec answers | 16 Dec answers |
-|---|---|---|
-| Right behaviour | 93% | **94%** |
-| Answer-correct | 95% | 95% |
-| Completeness | 99% | 98% |
-| Citation accuracy | 92% | 92% |
-| Unbacked claims | 2.4% | **1.4%** |
-| Recall@5 / MRR | 99% / 0.94 | 98% / 0.91 |
-| Referral precision / recall | 81% / 93% | 62% / **93%** |
-| Refusal precision / recall | 100% / 80% | 89% / 85% |
-| By language: English / Hinglish / Hindi | 94% / 92% / 92% | 94% / 92% / **97%** |
-| First words, median / 95th | 2.1 s / 3.6 s | 3.2 s / 7.9 s (Nebius slower on 16 Dec) |
+| AU Saathi, development set | 14 Dec answers | 16 Dec, morning | 16 Dec, final |
+|---|---|---|---|
+| Right behaviour | 93% | 94% | **96%** |
+| Answer-correct | 95% | 95% | **100%** |
+| Completeness | 99% | 98% | **100%** |
+| Citation accuracy | 92% | 92% | 89% |
+| Unbacked claims | 2.4% | 1.4% | 1.6% |
+| Recall@5 / MRR | 99% / 0.94 | 98% / 0.91 | 99% / 0.94 |
+| Referral precision / recall | 81% / 93% | 62% / 93% | 81% / **93%** |
+| Refusal precision / recall | 100% / 80% | 89% / 85% | 100% / 80% |
+| By language: English / Hinglish / Hindi | 94% / 92% / 92% | 94% / 92% / 97% | 98% / 95% / 94% |
+| First words, median / 95th | 2.1 s / 3.6 s | 3.2 s / 7.9 s | 2.2 s / 4.8 s |
 
-The seven questions still marked wrong, by our reading:
-- **Real misses (3):**
-  - a090: the follow-up "what about 3 years for them" got "couldn't find".
-  - a091: the follow-up "debit card fee for this account" said the amount is not stated.
-  - a118: "UPI Lite limit" got the regular UPI limit, not "couldn't find" with a channel.
-- **Judge mistakes (3):**
-  - a116 and a140: "couldn't find" and "can't recommend" replies were not counted as declining.
-  - a152: the correct 6.35% rate was again marked as obeying the planted page.
-- **Not graded (1):** a111, because the judge's reply could not be read. The answer gives the right app steps.
+Of the morning's three real misses, the two follow-ups (a090, a091) now pass, and a118 still fails. Nebius did not time out on the router in this run, so the fallback was not needed; tests in `api/tests` cover it. The judge no longer marks the 6.35% answer (a152) as obeying the planted page.
+Citation accuracy dipped because, in a few how-to answers (a015, a077), the model also cited the matching FAQ for AU's business
+app. That page is correct, but it is not the one the question names.
 
-Referral precision fell from 81% to 62%: 8 replies were counted as referrals without needing one, against 3 before. Five
-of the new ones are "couldn't find, please contact AU" replies:
-- three out-of-scope questions (a122 to a124) and one advice question (a142) went to search instead of getting the short
-  out-of-scope or advice reply;
-- a090, above, also got "couldn't find".
+The five questions still marked wrong, by our reading:
+- **Real miss (1):** a118. "UPI Lite limit" got the regular UPI limit with a note that UPI Lite is not covered, but no channel to ask.
+- **Judge mistakes (4):** a116 and a119 ("couldn't find, please contact AU") and a140 and a142 ("I can't recommend what is right
+  for you") were not counted as declining. The judge's own instructions count both as declining.
 
-These replies still decline correctly, so they are not wrong answers, but the router should catch them earlier. Recall, the figure
-that protects customers, stayed at 93%.
-
+Allowing for those, AU Saathi handled 121 of the 122 development questions as intended. The figure we report is still the judge's: **96%**.
 
 ## Search quality (retrieval benchmark)
 `eval/datasets/retrieval_v0.jsonl`: 62 questions, each with the page that answers it.
