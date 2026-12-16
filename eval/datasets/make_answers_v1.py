@@ -193,7 +193,7 @@ def comparison() -> None:
       (v, amb, ["INR 10,000", "INR 5,000"]), (d, amb, ["Nil"]))
     a(X, "Kids account aur Student account me debit card fee kiski kam hai?", ["Student is lower: INR 200", "Kids: INR 349"],
       ("AU Kids Savings Account", card, ["INR 349"]), ("AU Student Savings Account", card, ["INR 200"]))
-    a(X, "AU Platinum aur AU Royale ka debit card fee compare karo", ["Platinum: INR 499", "Royale: INR 499"],
+    a(X, "AU Platinum aur AU Royale ka debit card fee compare karo", ["Platinum: INR 499", "Royale: INR 499 on the AU Royale Savings Account (the debit card fee PDF: INR 1,399 for other Royale card holders)"],
       (p, card, ["INR 499"]), (r, card, ["INR 499"]))
     a(H, "AU Value और AU Royale सेविंग्स अकाउंट में न्यूनतम बैलेंस की तुलना करें",
       ["Value: INR 10,000 urban, INR 5,000 core", "Royale: INR 1 lakh (or INR 20 lakhs FD)"], (v, amb, ["INR 10,000"]), (r, amb, ["INR 1 Lakh"]))
@@ -220,7 +220,7 @@ def multi_page() -> None:
       ["what-are-the-daily-limits-for-online-fund-transfers", "how-can-i-add-a-beneficiary-payee-on-au-0101-app"],
       ["IMPS INR 1 INR 10,00,000", "INR 50,000 for 3 hours"])
     a(E, "How do I get a RuPay Classic debit card, and how do I set its transaction limits?",
-      ["Apply at the nearest branch with the form, or call 1800 1200 1200", "Set limits in the app under Debit Card"],
+      ["Apply at the nearest branch with the form, or call 1800 1200 1200", "Set limits under Debit Card in the AU 0101 app or NetBanking"],
       ["/personal-banking/debit-cards/rupay-classic-debit-card", "how-do-i-set-limits-on-debit-card-transactions-through-au-0101-app"],
       ["1800-1200-1200", "set limits"])
     a(X, "FASTag kaise apply karu aur recharge kaise karu?", ["Apply online on the AU FASTag page", "Recharge from FASTag Recharge in the app"],

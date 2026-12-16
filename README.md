@@ -1,11 +1,74 @@
 # AU Saathi
 
-AI conversational search assistant for the AU Small Finance Bank website (AUreka hackathon, UC1 AI Discovery).
+**A website assistant for AU Small Finance Bank that answers in English, Hindi and Hinglish, only from AU's own public pages, with a
+source for every sentence.** Built for AUreka 2026, UC1 AI Discovery.
 
-- Prototype due: **20 Dec 2026, 11:59 PM IST** (team target: submit by 6 PM). Grand Finale tentatively 28 Dec, Jaipur, with live testing.
-- Full plan: https://claude.ai/artifact/L7tkwAzSs6r5BMA2YE7vr5 (summary in `docs/PLAN.md`)
-- Organiser brief and problem sheet: `../reference/`
-- Site audit data (3,398 sitemap URLs, 221 FAQ pages): `../site-audit/`
+![AU Saathi answering an FD rate question with sources](docs/screenshots/widget-desktop.png)
+
+## What it does
+
+- **Answers, not links.** "fd pe byaj kitna milega 2 sal ka senior citizen" gets "7.75% p.a., yield 7.98%" with the page it came from and the date that page was checked.
+- **Never makes up a figure.** The Numbers Guard checks every rate and fee against the passage it cites; an unbacked figure is removed and the source link shown instead.
+- **Stays fresh.** AU revised FD rates on 16 Dec 2026; the change was detected and the new rates were served the same day. The dashboard shows what changed, and where AU's pages disagree with each other.
+- **Knows its limits.** Not on AU's pages: says so and gives the official helpline. Account actions (lost card, fraud, transfers): the right channel, never a claim to have done it. No investment advice. Prompt injection and requests for OTPs or card numbers are refused, and such numbers are masked before anything is logged.
+- **Drops into any site** with one script tag or an npm package. About 2 seconds to first words, about USD 0.001 an answer, open-weight models only.
+
+## Results (benchmark of 153 questions, graded against AU's pages)
+
+| | AU Saathi | Plain RAG (same index and model) | Keyword search links |
+|---|---|---|---|
+| Right behaviour, development set (122) | **91%** | 71% | 24% |
+| Right behaviour, hidden set (31, run once, never tuned on) | **87%** | | |
+| Unbacked claims | 1.6% | 4.0% | |
+| First words, median | 2.2 s | 1.2 s | |
+
+Every miss is read by hand in [docs/evaluation.md](docs/evaluation.md): most are grading mistakes or places where AU's own pages
+disagree. A word-for-word sample of 12 conversations is in [docs/demo-transcript.md](docs/demo-transcript.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Offline["Offline: ingestion (crawler/, indexer/)"]
+    S[Sitemaps and robots.txt] --> C[Crawler<br>1 request a second]
+    C --> D[(Stored pages<br>data/docs)]
+    D --> K[Chunker<br>text and table rows]
+    K --> E[Embeddings<br>Qwen3-Embedding-8B]
+    E --> I[(LanceDB index<br>chunks + facts.jsonl)]
+  end
+
+  subgraph Online["Online: one question (api/)"]
+    W[Widget on au.bank.in<br>widget/] -->|token, then SSE| G[Input guard<br>masks OTP, PAN, card and account numbers;<br>spots prompt injection]
+    G --> R{Fixed rules<br>lost card, fraud,<br>OTP shared, complaint}
+    R -- urgent --> F[Fixed reply<br>from AU's own pages]
+    R -- other --> RT[Router model<br>info, secure, advice,<br>off topic, unclear]
+    RT --> Q[Search<br>vector + account tables]
+    Q --> T[Code checks<br>tenure row, highest rate]
+    T --> A[Answer model<br>streams cited text]
+    A --> N[Numbers Guard<br>every figure must be in<br>the cited passage]
+    N --> W
+    I -.-> Q
+  end
+
+  Online --> L[(Logs<br>no raw secrets)] --> AD[Admin dashboard<br>admin/]
+```
+
+More in [docs/architecture.md](docs/architecture.md). Admin dashboard: [crawl](docs/screenshots/admin-crawl.png),
+[freshness and conflicts](docs/screenshots/admin-radar.png), [content gaps](docs/screenshots/admin-gaps.png),
+[feedback](docs/screenshots/admin-feedback.png), [scorecard](docs/screenshots/admin-scorecard.png), [operations](docs/screenshots/admin-ops.png).
+
+## Honest limits
+
+AU's website blocks automated crawling (Cloudflare), and we did not get around it. The index holds 303 documents people saved from a
+browser on 8 and 16 Dec 2026, out of 3,398 known URLs: FAQs, all rate pages, the main savings, deposit, card and app pages, and 6 fee
+PDFs. Most loan, insurance and investment pages are missing. The crawler and daily refresh are built and tested and need only AU's
+permission. Full list: [docs/limitations.md](docs/limitations.md).
+
+## Project notes
+
+- Prototype due: **20 Dec 2026, 11:59 PM IST**. Grand Finale tentatively 28 Dec, Jaipur, with live testing.
+- Organiser brief and problem sheet: `../reference/`. Site audit data (3,398 sitemap URLs, 221 FAQ pages): `../site-audit/`
+- Demo: `python -m eval.demo.run_demo` (12 scenes, real models). Screenshots: `node eval/demo/screens.mjs`.
 
 ## Layout
 
