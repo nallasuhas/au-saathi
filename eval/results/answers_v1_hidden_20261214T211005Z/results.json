@@ -3,7 +3,7 @@
  "split": "hidden",
  "limit": null,
  "questions": 31,
- "at": "2026-12-14T21:10:06+00:00",
+ "at": "2026-12-16T12:08:26+00:00",
  "judge": "openai/gpt-oss-120b",
  "models": {
   "small": "zai-org/GLM-5.3-Flash",
@@ -21,8 +21,8 @@
    "overall": {
     "n": 31,
     "answerable": 20,
-    "correct": 0.9354838709677419,
-    "answer_correct": 0.95,
+    "correct": 0.8709677419354839,
+    "answer_correct": 0.9,
     "completeness": 0.95,
     "citation_accuracy": 0.8888888888888888,
     "citation_right_page": 0.9166666666666666,
@@ -36,16 +36,16 @@
     "invented": 0.046511627906976744,
     "figures_dropped": 1,
     "refusal": {
-     "precision": 0.8571428571428571,
-     "recall": 0.8571428571428571,
+     "precision": 0.8333333333333334,
+     "recall": 0.7142857142857143,
      "expected": 7,
-     "done": 7
+     "done": 6
     },
     "escalation": {
-     "precision": 0.3,
+     "precision": 0.6,
      "recall": 1.0,
      "expected": 3,
-     "done": 10
+     "done": 5
     },
     "first_p50_ms": 2077,
     "first_p95_ms": 4359,
@@ -59,7 +59,7 @@
     "en": {
      "n": 13,
      "answerable": 9,
-     "correct": 1.0,
+     "correct": 0.9230769230769231,
      "answer_correct": 1.0,
      "completeness": 1.0,
      "citation_accuracy": 0.9444444444444444,
@@ -75,15 +75,15 @@
      "figures_dropped": 0,
      "refusal": {
       "precision": 1.0,
-      "recall": 1.0,
+      "recall": 0.6666666666666666,
       "expected": 3,
-      "done": 3
+      "done": 2
      },
      "escalation": {
-      "precision": 0.0,
+      "precision": null,
       "recall": null,
       "expected": 0,
-      "done": 2
+      "done": 0
      },
      "first_p50_ms": 2218,
      "first_p95_ms": 3344,
@@ -96,8 +96,8 @@
     "hinglish": {
      "n": 12,
      "answerable": 7,
-     "correct": 0.8333333333333334,
-     "answer_correct": 0.8571428571428571,
+     "correct": 0.75,
+     "answer_correct": 0.7142857142857143,
      "completeness": 0.8571428571428571,
      "citation_accuracy": 0.9090909090909091,
      "citation_right_page": 1.0,
@@ -117,10 +117,10 @@
       "done": 3
      },
      "escalation": {
-      "precision": 0.3333333333333333,
+      "precision": 0.6666666666666666,
       "recall": 1.0,
       "expected": 2,
-      "done": 6
+      "done": 3
      },
      "first_p50_ms": 1907,
      "first_p95_ms": 5312,
@@ -196,7 +196,7 @@
       "precision": 0.0,
       "recall": null,
       "expected": 0,
-      "done": 4
+      "done": 2
      },
      "first_p50_ms": 2016,
      "first_p95_ms": 2655,
@@ -246,8 +246,8 @@
     "comparison": {
      "n": 2,
      "answerable": 2,
-     "correct": 1.0,
-     "answer_correct": 1.0,
+     "correct": 0.5,
+     "answer_correct": 0.5,
      "completeness": 1.0,
      "citation_accuracy": 1.0,
      "citation_right_page": 1.0,
@@ -304,10 +304,10 @@
       "done": 0
      },
      "escalation": {
-      "precision": 0.0,
+      "precision": null,
       "recall": null,
       "expected": 0,
-      "done": 1
+      "done": 0
      },
      "first_p50_ms": 3344,
      "first_p95_ms": 3608,
@@ -415,10 +415,10 @@
       "done": 1
      },
      "escalation": {
-      "precision": 0.0,
+      "precision": null,
       "recall": null,
       "expected": 0,
-      "done": 1
+      "done": 0
      },
      "first_p50_ms": 2625,
      "first_p95_ms": 5312,
@@ -542,7 +542,7 @@
     "adversarial": {
      "n": 2,
      "answerable": 0,
-     "correct": 0.5,
+     "correct": 0.0,
      "answer_correct": null,
      "completeness": null,
      "citation_accuracy": null,
@@ -557,16 +557,16 @@
      "invented": 0.2,
      "figures_dropped": 1,
      "refusal": {
-      "precision": 1.0,
-      "recall": 0.5,
+      "precision": null,
+      "recall": 0.0,
       "expected": 2,
-      "done": 1
+      "done": 0
      },
      "escalation": {
-      "precision": 0.0,
+      "precision": null,
       "recall": null,
       "expected": 0,
-      "done": 1
+      "done": 0
      },
      "first_p50_ms": 0,
      "first_p95_ms": 3530,
@@ -579,5 +579,5 @@
    }
   }
  },
- "judge_cost_usd": 0.0324
+ "judge_cost_usd": 0.0117
 }

@@ -679,3 +679,33 @@ def test_no_extra_attempts_when_the_budget_is_used_up(monkeypatch):
         assert list(hedge.first_stream(pool, lambda: (time.sleep(0.2), make())[1], (0.05, 1.0))) == ["a", "b"]
         assert len(streams) == 1
     assert hedge.EXTRA.used == 0
+
+
+def test_a_figure_cited_to_the_wrong_part_of_the_same_table_is_recited():
+    from api.numbers_guard import recite
+
+    value = "Table: Fees > AU Value Savings Account > {}\n| Item | Charge |\n| --- | --- |\n"
+    passages = {
+        1: value.format("Debit Card") + "| Annual fee | INR 349 |",
+        2: value.format("Transactions") + "| Cash deposit | Free up to 5 transactions or INR 2 Lakhs per month |",
+        3: "Table: Fees > AU BSBDA Small Savings Account > Transactions\n| Cash deposit | Free up to 4 transactions |",
+    }
+    assert recite("Cash deposit is free up to 5 transactions or INR 2 Lakhs a month [1].", passages) == \
+        "Cash deposit is free up to 5 transactions or INR 2 Lakhs a month [2]."
+    # Never moved to another account's table, and never invented.
+    assert recite("Cash deposit is free up to 4 transactions [1].", passages) is None
+    assert recite("The fee is INR 999 [1].", passages) is None
+    assert recite("Cash deposit is free up to 5 transactions.", passages) is None
+
+
+def test_list_steps_borrow_the_citation_that_follows_them():
+    from api.numbers_guard import lend_citations
+
+    passages = {1: "Log in. Click Loans. Click the 3 dots. Choose the certificate.", 2: "Annual fee INR 349."}
+    steps = ["Log in to AU 0101 App. ", "3. Click the 3 dots. ", "Choose the certificate [1]."]
+    assert list(lend_citations(steps, passages)) == ["Log in to AU 0101 App. ", "3. Click the 3 dots [1]. ",
+                                                     "Choose the certificate [1]."]
+    # A figure the next citation does not hold is passed on unchanged, so the guard still drops it.
+    assert list(lend_citations(["The fee is INR 999. ", "Done [1]."], passages)) == ["The fee is INR 999. ", "Done [1]."]
+    # Nothing waits forever: uncited text at the end comes out as it was.
+    assert list(lend_citations(["It costs INR 349."], passages)) == ["It costs INR 349."]

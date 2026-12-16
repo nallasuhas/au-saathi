@@ -23,7 +23,7 @@ from .guard import check
 from .hedge import first_result, first_stream
 from .llm import Usage, cost_usd
 from .script import INSIST, in_script
-from .numbers_guard import CITATION, Sentences, cited, supported
+from .numbers_guard import CITATION, Sentences, cited, lend_citations, recite, supported
 from .suggestions import follow_ups
 from . import extremes
 from .tenure import focus
@@ -241,7 +241,7 @@ class Assistant:
                     relevant = bool(hits) and best >= MIN_SIMILARITY
                     if route == "advice":
                         yield delta(replies.ADVICE[lang])
-                        if relevant:
+                        if relevant and hits[0].get("page_type") != "product":  # one product's page would read as a pick
                             cites = [citation(1, hits[0])]
                             yield delta(f"\n{replies.ADVICE_LINK[lang]} {hits[0]['title']} [1]")
                     else:
@@ -333,10 +333,12 @@ class Assistant:
         dropped, spoke = 0, False
         sentences = Sentences()
 
-        for sentence in itertools.chain(
-                itertools.chain.from_iterable(map(sentences.feed, pieces)), iter_late(sentences.flush)):
+        for sentence in lend_citations(itertools.chain(
+                itertools.chain.from_iterable(map(sentences.feed, pieces)), iter_late(sentences.flush)), passages, asked):
             if "NOT_FOUND" in sentence:
                 continue
+            if not supported(sentence, passages, asked):
+                sentence = recite(sentence, passages, asked) or sentence
             sources = {n for n in cited(sentence) if n in passages}
             if not supported(sentence, passages, asked):
                 dropped += 1

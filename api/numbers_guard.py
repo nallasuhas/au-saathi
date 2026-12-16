@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Iterable, Iterator
 
 _HINDI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 _SCALE = {
@@ -86,6 +87,61 @@ def supported(sentence: str, passages: dict[int, str], question: str = "") -> bo
         return f.value in asked and (not f.money or (answered and theirs))
 
     return all(fine(*c) for c in claimed)
+
+
+_TABLE = re.compile(r"^Table: (.+) > [^>\n]+$", re.MULTILINE)
+
+
+def _subject(passage: str) -> str | None:
+    """What a table passage is about, such as "... > AU Value Savings Account", without its last part ("Debit Card")."""
+    m = _TABLE.search(passage)
+    return m[1].strip() if m else None
+
+
+def recite(sentence: str, passages: dict[int, str], question: str = "") -> str | None:
+    """A sentence whose figures are not in the passage it cites, cited instead to one that has them all.
+
+    Only a passage from the same table group as a cited one qualifies (the same account's tables, say), so a figure
+    is never moved to another product. None when no such passage exists: the sentence is then dropped.
+    """
+    marks = [n for n in cited(sentence) if n in passages]
+    subjects = {_subject(passages[n]) for n in marks} - {None}
+    for n, text in passages.items():
+        if subjects and n not in marks and _subject(text) in subjects:
+            candidate = _with_marks(sentence, [n])
+            if supported(candidate, passages, question):
+                return candidate
+    return None
+
+
+def _with_marks(sentence: str, marks: list[int]) -> str:
+    """The sentence cited to these passages instead, marks placed before its full stop."""
+    bare = CITATION.sub("", sentence).rstrip()
+    tags = "".join(f" [{n}]" for n in marks)
+    body = (bare[:-1] + tags + bare[-1]) if re.search(r"[.!?।]$", bare) else bare + tags
+    return body + sentence[len(sentence.rstrip()):]
+
+
+def lend_citations(sentences: Iterable[str], passages: dict[int, str], question: str = "",
+                   hold: int = 6) -> Iterator[str]:
+    """Steps of a numbered list often carry one citation at the end ("3. Tap the 3 dots. ... Download [1]."). A sentence
+    with a figure but no citation waits for the next cited sentence and borrows its citations, if those passages
+    hold every figure. Otherwise it passes on unchanged, and the Numbers Guard drops it. Order is kept."""
+    waiting: list[str] = []
+    for sentence in sentences:
+        marks = [n for n in cited(sentence) if n in passages]
+        if marks and waiting:
+            for w in waiting:
+                lent = _with_marks(w, marks) if figures(_LIST_MARK.sub("", w)) else w
+                yield lent if supported(lent, passages, question) else w
+            waiting = []
+        if not marks and (waiting or figures(_LIST_MARK.sub("", sentence))) and len(waiting) < hold:
+            waiting.append(sentence)
+            continue
+        yield from waiting
+        waiting = []
+        yield sentence
+    yield from waiting
 
 
 _ABBREVIATION = re.compile(

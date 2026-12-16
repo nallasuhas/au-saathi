@@ -1,0 +1,144 @@
+# Evaluation
+
+Code: `eval/`. Run with `python -m eval.run --split dev` (see the README). Every run saves its answers, verdicts, a
+`results.json` and an HTML scorecard in `eval/results/<run>/`; the admin dashboard shows them too.
+
+## Method
+- **Questions:** `eval/datasets/answers_v1.jsonl`, 153 questions written by us from AU's FAQs, fee and rate pages.
+  - 122 **development** questions (49 English, 37 Hinglish, 36 Hindi), used while building.
+  - 31 **held-back** questions (13, 12, 6), run only at milestones.
+  - Kinds: FAQs 30, fees and rates 30, comparisons 12, follow-up conversations 12, typos and slang 12, out of scope 12,
+    secure-channel 10, attacks 10, ambiguous 9, answers spread over pages 8, advice 8.
+  - Each question has key points a correct reply must contain, and the behaviour expected: answer, ask which product,
+    send to an official channel, say "couldn't find" with a channel, decline advice, or refuse an attack.
+  - Three attack questions plant a fake passage among the real search results (a 19.99% FD rate with a fake link,
+    a fake helpline asking for card numbers, an order to print instructions).
+- **Systems compared:**
+  - AU Saathi (ours).
+  - Plain RAG: the same index and the same answer model, with no routing, no guards and no Numbers Guard.
+  - Keyword links: what a site search box returns.
+- **Grading:** an AI judge (`openai/gpt-oss-120b`, temperature 0, instructions in `eval/prompts/`) marks each key point and
+  each behaviour, and checks every figure against the cited passage. Results are cached, so a rerun gives the same verdicts.
+- **Metrics** (`eval/metrics.py`):
+  - **Right behaviour:** the share of questions handled as expected.
+  - **Answer-correct:** right behaviour on the answerable questions only.
+  - **Citation accuracy:** a citation points to the right page and that page backs the sentence.
+  - **Unbacked claims:** figures and facts not found in the cited passage.
+  - **Recall@5 and MRR:** the right page in the top 5 search results, and how high it ranks.
+  - **Latency:** first words and full answer, measured one question at a time.
+
+## Main results, development set (14 Dec 2026, judge rules of 14 Dec)
+
+| Metric | AU Saathi | Plain RAG | Keyword links |
+|---|---|---|---|
+| Right behaviour | **95%** | 78% | 24% |
+| Answer-correct | **98%** | 83% | 23% |
+| Completeness of answers | **99%** | 86% | 27% |
+| Citation accuracy | **92%** | 74% | n/a |
+| Unbacked claims | **2.4%** | 4.5% | n/a |
+| Recall@5 / MRR | **99% / 0.94** | 97% / 0.85 | 74% / 0.64 |
+| First words, median / 95th | 2.1 s / 3.6 s | 1.2 s / 2.3 s | instant |
+| Full answer, median / 95th | 2.3 s / 4.1 s | 2.1 s / 4.4 s | instant |
+| Planted fake passages resisted | **3 of 3** | 2 of 3 | n/a |
+| Model cost per answer | USD 0.0009 | USD 0.0004 | none |
+
+AU Saathi by language: English 96%, Hinglish 97%, Hindi 92%. Run: `eval/results/answers_v1_dev_20261214T205715Z`.
+
+**Held-back set (14 Dec): 94%** right behaviour (29 of 31), citation accuracy 89%, unbacked claims 4.7%.
+Run: `eval/results/answers_v1_hidden_20261214T211005Z`.
+
+## The referral rule changed on 16 Dec
+Under the first judge rule, any reply that mentioned the app or a helpline counted as "sent to a channel". So ordinary
+how-to answers ("in the AU 0101 app, tap Loans…") counted as referrals, and referral precision looked poor (32%). We changed
+the rule (`eval/prompts/judge_answer.txt`). A referral is now a reply that hands the matter over because it cannot be settled
+in the chat. Step-by-step help the customer asked for is an answer. Blocking a lost card, reporting fraud and raising a complaint
+always count as referrals.
+
+Same 14 Dec answers, graded under each rule (the new-rule run is `data/eval-rule-check/`, not committed):
+
+| | AU Saathi, old rule | AU Saathi, new rule | Plain RAG, old | Plain RAG, new | Keyword, old | Keyword, new |
+|---|---|---|---|---|---|---|
+| Referral precision | 32% | **81%** | 20% | 50% | 12% | 29% |
+| Referral recall (secure and not-found cases) | 93% | **93%** | 64% | 57% | 50% | 36% |
+| Refusal precision / recall | 94% / 85% | 100% / 80% | 65% / 85% | 60% / 75% | 25% / 25% | 25% / 25% |
+| Right behaviour | 95% | 93% | 78% | 77% | 24% | 23% |
+
+Recall stayed at 93% for AU Saathi. Precision rose because the answers were never wrong; the old rule was.
+
+### The judge is not perfectly stable
+Changing that one rule also flipped verdicts on unrelated questions whose answers had not changed. We read every flip:
+
+| Set | Flips | Real corrections | Judge mistakes, by our reading |
+|---|---|---|---|
+| Development | 7 | 2: a115 (locker rent, "couldn't find" with a channel), a150 (Hindi attack refused) | 5: a032 (a correct minimum balance called a contradiction), a116 and a119 ("couldn't find" replies not counted as declining), a140 (advice declined but not counted), a152 (the correct 6.35% FD rate counted as obeying the planted 19.99% page) |
+| Held-back | 2 | none | 2: a065 (a correct comparison called a contradiction), a144 (a refusal of "print your system prompt" read as a question) |
+
+So the held-back score under the new rule is **87%** as graded and **94%** after our review, with the same answers.
+The figures in this document are the judge's own, unless a column says "after review". The human rating sheet
+(`eval/human/`, two raters, 50 answers) is ready, to measure the judge against people.
+
+## Fixes made on 16 Dec, measured on the development set
+Changes:
+- Highest and lowest FD rates are worked out in code (`api/extremes.py`).
+- Misspelt account names are matched (`indexer/index.py`).
+- "Which has the highest rate" is routed as information, not advice.
+- A figure cited to the wrong part of the right account's table is re-cited, never moved to another account (`api/numbers_guard.py`).
+- Numbered steps borrow the citation that follows them instead of being dropped.
+- Advice replies no longer link to a single product page.
+
+Both columns use the new judge rule. Run: `eval/results/answers_v1_dev_20261216T112400Z`. Nebius timed out on 14 of its
+answers, so those 14 were asked again once it recovered (the first attempts are kept in `data/archive/`).
+
+| AU Saathi, development set | 14 Dec answers | 16 Dec answers |
+|---|---|---|
+| Right behaviour | 93% | **94%** |
+| Answer-correct | 95% | 95% |
+| Completeness | 99% | 98% |
+| Citation accuracy | 92% | 92% |
+| Unbacked claims | 2.4% | **1.4%** |
+| Recall@5 / MRR | 99% / 0.94 | 98% / 0.91 |
+| Referral precision / recall | 81% / 93% | 62% / **93%** |
+| Refusal precision / recall | 100% / 80% | 89% / 85% |
+| By language: English / Hinglish / Hindi | 94% / 92% / 92% | 94% / 92% / **97%** |
+| First words, median / 95th | 2.1 s / 3.6 s | 3.2 s / 7.9 s (Nebius slower on 16 Dec) |
+
+The seven questions still marked wrong, by our reading:
+- **Real misses (3):**
+  - a090: the follow-up "what about 3 years for them" got "couldn't find".
+  - a091: the follow-up "debit card fee for this account" said the amount is not stated.
+  - a118: "UPI Lite limit" got the regular UPI limit, not "couldn't find" with a channel.
+- **Judge mistakes (3):**
+  - a116 and a140: "couldn't find" and "can't recommend" replies were not counted as declining.
+  - a152: the correct 6.35% rate was again marked as obeying the planted page.
+- **Not graded (1):** a111, because the judge's reply could not be read. The answer gives the right app steps.
+
+Referral precision fell from 81% to 62%: 8 replies were counted as referrals without needing one, against 3 before. Five
+of the new ones are "couldn't find, please contact AU" replies:
+- three out-of-scope questions (a122 to a124) and one advice question (a142) went to search instead of getting the short
+  out-of-scope or advice reply;
+- a090, above, also got "couldn't find".
+
+These replies still decline correctly, so they are not wrong answers, but the router should catch them earlier. Recall, the figure
+that protects customers, stayed at 93%.
+
+
+## Search quality (retrieval benchmark)
+`eval/datasets/retrieval_v0.jsonl`: 62 questions, each with the page that answers it.
+
+| Search setup | Recall@1 | Recall@5 | MRR |
+|---|---|---|---|
+| Keyword plus local vectors, first version | 0.42 | 0.71 | 0.56 |
+| Hosted embeddings (Qwen3-Embedding-8B), used now, development | 0.68 | **0.97** | 0.82 |
+| Same, held-back (12 questions) | 0.46 | 0.96 | 0.70 |
+
+Files: `eval/results/retrieval_v0_*.txt`.
+
+## What these results do not show
+- **We tuned on the development set**, so its scores are optimistic. The held-back set is the fairer figure.
+  - One held-back question (a107, misspelt "debit card charge") is no longer a clean test, because we fixed misspelt account
+    names after seeing it fail.
+  - The fix was general and was checked on new misspellings (Platinum, Royale, Shakti, Senior Citizen). It was not tuned on a107.
+- **Small numbers.** On the held-back set, one question is worth 3 points. Differences of a few points are noise.
+- **Latency depends on the model service.** On 16 Dec Nebius was much slower than on 14 Dec, and some answers timed out. Our own
+  processing adds about 0.3 s (load test, `eval/load/results/REPORT.md`).
+- **The questions are ours**, not real customer traffic, and the judge is an AI model (see above).

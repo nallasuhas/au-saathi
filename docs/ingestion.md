@@ -15,6 +15,10 @@ Code: `crawler/` and `indexer/`. Commands: `python -m crawler crawl` and then `p
 - On 14 Dec 2026 Cloudflare refused our crawler (HTTP 403, `data/runs/20261214T163853Z`). We stopped at once. We did not
   try to get around the check in any way: no browser automation, no changed headers, no proxies.
   We raised the issue with the organisers and are waiting for AU to allow the crawler.
+- Re-check on 16 Dec 2026, with the owner's approval: three single requests from `curl` with our crawler's name got 200, with no
+  Cloudflare challenge. The crawler itself, a moment later, got 403 for the sitemap on all four tries (`data/runs/20261216T114938Z`),
+  so we stopped it again. Cloudflare evidently tells the two programs apart by more than their name. Making the crawler imitate
+  another program would be getting around the check, so we won't; the fix is for AU to allow our crawler.
 - Meanwhile the index uses a saved snapshot of **247 pages** checked on 8 Dec 2026. These are 208 of the 327 FAQs, the fee
   and interest rate pages, and some product and blog pages. The dashboard shows this coverage and the block clearly.
 
