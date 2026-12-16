@@ -3,11 +3,12 @@
 What AU Saathi does not do yet, and what our measurements do not prove.
 
 ## Content coverage
-- **The website blocked our crawler.** Cloudflare refused it on 14 Dec 2026, and we did not try to get around that. The index holds
-  247 pages checked on 8 Dec 2026, out of 3,398 known URLs: 208 of 327 FAQs, the fee and rate pages, and some product and blog pages.
-  Questions about the rest, such as most loan and credit card product pages, get "couldn't find" and a link.
+- **The website blocks our crawler.** Cloudflare refused it on 14 and 16 Dec 2026, and we did not try to get around that. The index
+  holds 303 documents saved by people (8 and 16 Dec 2026), out of 3,398 known URLs: 208 of 327 FAQs, all rate pages, the main
+  savings, current account, deposit, card and app pages, and 6 fee PDFs. Most loan, insurance and investment product pages are
+  still missing, so those questions get "couldn't find" and a link.
   The crawler, change tracking and refresh are built and tested, and need only permission to run.
-- **No PDFs yet.** 304 linked PDFs (fee schedules, terms, forms) are known but not downloaded, so their content is not searchable.
+- **Few PDFs.** 6 fee and policy PDFs are indexed. About 300 more (terms, older schedules, forms) are known but not downloaded.
 - **Prices change.** Figures are as of the date shown next to each source. Until a scheduled refresh runs, a changed rate is not picked up.
 
 ## Answers

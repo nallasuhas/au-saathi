@@ -22,7 +22,7 @@ which has its own terms of use. We have not checked those, and the re-ranker is 
 
 | Item | Use | Terms |
 |---|---|---|
-| www.au.bank.in public pages (snapshot of 8 Dec 2026, 247 pages) | The only source of answers | AU Small Finance Bank's content, used for the AUreka hackathon. Crawled at about 1 request per second, following robots.txt. Not redistributed: the `data/` folder is not in the repository |
+| www.au.bank.in public pages (saved 8 and 16 Dec 2026, 303 documents) | The only source of answers | AU Small Finance Bank's content, used for the AUreka hackathon. Pages saved by people from a browser while Cloudflare blocks our crawler (which runs at about 1 request per second, following robots.txt). Not redistributed: the `data/` folder is not in the repository |
 | Nebius Token Factory | Hosted model API | Nebius terms of service. Prompts contain the customer's question and public AU passages. Secrets are masked before any model call |
 | Chrome speech recognition (Web Speech API) | Optional voice input in the widget | Provided by the browser. Chrome may send the audio to Google's servers for recognition. See threat-model.md |
 

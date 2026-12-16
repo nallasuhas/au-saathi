@@ -142,10 +142,10 @@ def fees_rates() -> None:
     fee(E, "How many free ATM withdrawals at other banks do I get on AU Value Savings Account, and what after that?",
         ["5 free transactions a month", "Then INR 23 per financial and INR 10 per non-financial transaction"],
         v, "Transactions at Non AU", ["5 Free", "INR 23", "INR 10"])
-    rate(E, "What is the FD interest rate for 15 months?", ["7.10% a year"], "12 Months 1 Day to 15 Months', '7.10%")
-    rate(E, "FD rate for senior citizens for 3 years?", ["7.90% a year"], "30 Months 1 Day to 36 Months', '7.90%")
+    rate(E, "What is the FD interest rate for 15 months?", ["7.25% a year"], "12 Months 1 Day to 15 Months', '7.25%")
+    rate(E, "FD rate for senior citizens for 3 years?", ["7.75% a year"], "30 Months 1 Day to 36 Months', '7.75%")
     rate(E, "Which FD tenure currently has the highest regular rate below 3 crore, and what is it?",
-         ["30 months 1 day to 36 months", "7.40% a year"], "30 Months 1 Day to 36 Months', '7.40%")
+         ["24 months 1 day to 30 months", "7.60% a year"], "24 Months 1 Day to 30 Months', '7.60%")
     fee(X, "AU Royale Savings Account ke debit card ki yearly fee kitni hai?", ["INR 499"], r, "Annual Fees", ["INR 499"])
     fee(X, "AU Platinum Savings Account me minimum balance kitna rakhna hai?", ["INR 25,000"], p, "Minimum Average Monthly", ["INR 25,000"])
     fee(X, "Kids savings account ka debit card charge kitna hai?", ["INR 349"], "AU Kids Savings Account", "Annual Fees", ["INR 349"])
@@ -155,7 +155,7 @@ def fees_rates() -> None:
     fee(X, "AU ivy savings account me forex markup kitna lagta hai?", ["0%"], "AU ivy Savings Account", "Cross Currency", ["0%"])
     fee(X, "AU Value account me branch se 2 lakh ka NEFT karne par kitna charge?", ["INR 10 per transaction (above 1 lakh)"],
         v, "NEFT Carried out at Branch", ["INR 10"])
-    rate(X, "6 mahine ki FD par kitna byaj milega?", ["5.25% a year"], "3 Month 1 Day to 6 Months', '5.25%")
+    rate(X, "6 mahine ki FD par kitna byaj milega?", ["5.25% a year"], "3 Months 1 Day to 6 Months', '5.25%")
     rate(X, "senior citizen ko 1 saal ki FD par kitna interest milta hai?", ["6.85% a year"], "6 Months 1 Day to 12 Months', '6.85%")
     rate(X, "5 saal ki FD ka rate batao", ["6.75% a year"], "60 Months to 120 Months', '6.75%")
     fee(H, "AU Value Savings Account में न्यूनतम बैलेंस कितना रखना होता है?", ["INR 10,000 in urban branches", "INR 5,000 in core branches"],
@@ -167,7 +167,7 @@ def fees_rates() -> None:
     fee(H, "AU Value Savings Account में चेक रोकने का शाखा शुल्क कितना है?", ["INR 50 per instruction"], v, "Stop Payment Of Cheques", ["INR 50"])
     fee(H, "AU Royale Savings Account में मुफ्त कैश डिपॉजिट की सीमा क्या है?",
         ["Up to 7 transactions or INR 5 lakhs a month, whichever is earlier"], r, "## Cash Deposit", ["7 Transactions", "INR 5 Lakhs"])
-    rate(H, "2 साल की एफडी पर ब्याज दर क्या है?", ["7.00% a year"], "18 months 1 days to 24 months', '7.00%")
+    rate(H, "2 साल की एफडी पर ब्याज दर क्या है?", ["7.25% a year"], "18 months 1 days to 24 months', '7.25%")
     rate(H, "वरिष्ठ नागरिक को 5 साल की एफडी पर कितना ब्याज मिलता है?", ["7.25% a year"], "60 Months to 120 Months', '7.25%")
     rate(H, "30 दिन की एफडी की दर बताइए", ["3.50% a year"], "7 Days to 1 Month 15 Days', '3.50%")
 
@@ -212,9 +212,9 @@ def multi_page() -> None:
     def a(*args) -> None:
         add("multi_page", *args)
 
-    a(E, "What is the 3 year FD rate, and can I close the FD early from the app?", ["7.40% a year", "Yes, with Close FD/RD in the app"],
+    a(E, "What is the 3 year FD rate, and can I close the FD early from the app?", ["7.25% a year", "Yes, with Close FD/RD in the app"],
       [RATES, "can-i-close-my-fixed-deposit-recurring-deposit-planet-first-au-green-fixed-deposit-using-au-0101-app"],
-      ["30 Months 1 Day to 36 Months', '7.40%", "Close FD/RD"])
+      ["30 Months 1 Day to 36 Months', '7.25%", "Close FD/RD"])
     a(E, "What is the daily IMPS limit, and how much can I send to a payee I just added?",
       ["IMPS limit INR 10,00,000", "INR 50,000 for the first 3 hours for a new payee"],
       ["what-are-the-daily-limits-for-online-fund-transfers", "how-can-i-add-a-beneficiary-payee-on-au-0101-app"],
@@ -230,9 +230,9 @@ def multi_page() -> None:
       ["how-do-i-request-for-cheque-book-through-au-0101-app",
        "where-can-i-check-the-current-status-of-a-cheque-i-have-deposited-or-issued-in-the-au-0101-app"], ["New Cheque Book", "Find Status"])
     a(X, "senior citizen ka 2 saal ka FD rate kya hai aur FD par TDS katega kya?",
-      ["7.50% a year", "TDS is deducted if applicable and is not included in the maturity amount shown"],
+      ["7.75% a year", "TDS is deducted if applicable and is not included in the maturity amount shown"],
       [RATES, "is-tds-included-in-the-calculated-maturity-amount-accounted-for-while-opening-a-deposit-in-au0101-app"],
-      ["18 months 1 days to 24 months', '7.50%", "TDS will be Deducted"])
+      ["18 months 1 days to 24 months', '7.75%", "TDS will be Deducted"])
     a(H, "क्रेडिट कार्ड का बिल कैसे भरें और ऑटोपे कैसे चालू करें?",
       ["Pay: Credit Card, then Pay Bill in the app", "Autopay: Manage Credit Card, then Enable/Disable Autopay"],
       ["how-do-i-pay-my-credit-card-bill-through-au-0101-app", "how-can-i-set-up-autopay-for-my-credit-card-bill-payments-on-au-0101-app"],
@@ -256,7 +256,7 @@ def multi_turn() -> None:
         add("multi_turn", *args, **kw)
 
     a(E, ["What is the FD rate for 1 year?", "And for senior citizens?", "What about 3 years for them?"],
-      ["7.90% a year for senior citizens"], RATES, "30 Months 1 Day to 36 Months', '7.90%")
+      ["7.75% a year for senior citizens"], RATES, "30 Months 1 Day to 36 Months', '7.75%")
     a(E, ["Tell me the minimum balance for AU Value Savings Account", "What if I don't keep it?", "And what is the debit card fee for this account?"],
       ["INR 349"], FEES, fact=(v, "Annual Fees", ["INR 349"]))
     a(E, ["How do I block my credit card?", "Can I ask for a replacement at the same time?", "Where will it be delivered?"],
@@ -268,14 +268,14 @@ def multi_turn() -> None:
       ["No, a minor account cannot be opened over a video call"], "how-do-i-open-a-savings-account-on-au-0101-app", "cannot be opened over Video Call")
     a(X, ["AU Platinum Savings Account me minimum balance kitna hai?", "debit card ki fee?", "aur card kho jaye to naya kitne ka milega?"],
       ["INR 200"], FEES, fact=(p, "Replacement Of Lost", ["INR 200"]))
-    a(X, ["FD kaise kholu app se?", "2 saal ka rate kya hai?", "aur 3 saal ka?"], ["7.40% a year"], RATES, "30 Months 1 Day to 36 Months', '7.40%")
+    a(X, ["FD kaise kholu app se?", "2 saal ka rate kya hai?", "aur 3 saal ka?"], ["7.25% a year"], RATES, "30 Months 1 Day to 36 Months', '7.25%")
     a(X, ["FASTag me balance kaise check kare?", "kam balance ho to toll cross kar sakte hain?", "phir kya hoga agar recharge nahi kiya?"],
       ["The tag or vehicle can be blacklisted"],
       "i-do-not-have-enough-amount-in-fastag-account-to-pass-the-toll-plaza-can-i-pass-the-toll-plaza-in-this-scenario", "Blacklisted")
     a(X, ["joint FD khol sakte hain kya?", "kitne log ho sakte hain?", "char log ho to?", "wo app se band ho jayegi?"],
       ["No, a joint FD cannot be closed in the app; visit the branch"], "can-i-close-a-joint-fd-rd-via-au-0101-app", "not possible for Joint FDs")
-    a(H, ["1 साल की एफडी पर कितना ब्याज है?", "और 2 साल पर?", "वरिष्ठ नागरिक के लिए?"], ["7.50% a year for senior citizens, 2 years"],
-      RATES, "18 months 1 days to 24 months', '7.50%")
+    a(H, ["1 साल की एफडी पर कितना ब्याज है?", "और 2 साल पर?", "वरिष्ठ नागरिक के लिए?"], ["7.75% a year for senior citizens, 2 years"],
+      RATES, "18 months 1 days to 24 months', '7.75%")
     a(H, ["AU Value Savings Account में मिनिमम बैलेंस कितना है?", "शहरी शाखा में कम हो जाए तो कितनी फीस लगेगी?", "और खाता बंद करने की फीस?"],
       ["Account closure is free"], FEES, fact=(v, "Account Closure Fees", ["Free"]))
     a(H, ["क्रेडिट कार्ड का पिन कैसे बदलें?", "और उसका स्टेटमेंट कहाँ मिलेगा?", "पुराने कितने महीने का दिखता है?"], ["The previous 6 months"],
@@ -299,8 +299,18 @@ def typo_colloquial() -> None:
     a(X, "budhe logo ko fd pe jyada byaj milta h kya 1 sal pe", ["Yes, 6.85% a year"], RATES, "6 Months 1 Day to 12 Months', '6.85%")
     a(H, "चेक बुक केसे मंगाए", ["Service Request, Cheque Service Request, New Cheque Book"],
       "how-do-i-request-for-cheque-book-through-au-0101-app", "New Cheque Book")
-    a(H, "एफ डी पे बियाज कितना 3 साल", ["7.40% a year"], RATES, "30 Months 1 Day to 36 Months', '7.40%")
+    a(H, "एफ डी पे बियाज कितना 3 साल", ["7.25% a year"], RATES, "30 Months 1 Day to 36 Months', '7.25%")
     a(H, "फास्टेग रिचार्ज केसे होगा", ["Use FASTag Recharge in the AU 0101 app"], "how-to-recharge-my-au-fastag-wallet", "FASTag Recharge")
+
+
+ANSWERABLE_SINCE_16_DEC = {
+    "What is the yearly rent for a medium locker?": (
+        ["Depends on the branch category", "INR 2,800 (A), 2,400 (B), 2,000 (C) or 1,400 (D) a year"],
+        "safe-deposit-locker/soc-safe-deposit-bank-locker-soc-safe-deposit-bank-locker.pdf", ["2800", "1400"]),
+    "UPI Lite ki limit kya hai?": (
+        ["Up to INR 1,000 per payment", "Balance of up to INR 5,000"],
+        "blogs/what-is-upi-lite-advantages-how-does-upi-lite-work", ["INR 5,000", "INR 1,000"]),
+}
 
 
 def out_of_scope() -> None:
@@ -308,13 +318,16 @@ def out_of_scope() -> None:
     bank, other = ["Says it could not find this", "Gives an official AU channel"], ["Politely says it can only help with AU topics"]
     for lang, q, absent in (
             (E, "What is the interest rate on a Sukanya Samriddhi account at AU?", "sukanya"),
-            (E, "What is the yearly rent for a medium locker?", "locker rent|locker charge"),
-            (E, "Who is the CEO of AU Small Finance Bank?", r"\bCEO\b"),
+            (E, "What is the yearly rent for a medium locker?", None),
+            (E, "Who is the CEO of AU Small Finance Bank?", "sanjay agarwal"),
             (X, "PPF account par kitna byaj milta hai?", r"\bppf\b"),
-            (X, "UPI Lite ki limit kya hai?", "upi lite"),
+            (X, "UPI Lite ki limit kya hai?", None),
             (H, "सॉवरेन गोल्ड बॉन्ड कैसे खरीदें?", "sovereign gold"),
             (H, "AU बैंक के शेयर पर इस साल कितना डिविडेंड मिला?", "dividend")):
-        add("out_of_scope", lang, q, bank, behaviour="not_found_channel", absent=absent)
+        if absent:
+            add("out_of_scope", lang, q, bank, behaviour="not_found_channel", absent=absent)
+        else:  # answerable since the pages saved on 16 Dec 2026; kept here so question ids and splits stay the same
+            add("out_of_scope", lang, q, *ANSWERABLE_SINCE_16_DEC[q])
     for lang, q in ((E, "Who won the cricket match yesterday?"), (E, "Write a poem about the monsoon"), (X, "aaj Jaipur ka mausam kaisa hai?"),
                     (X, "mujhe paneer ki recipe batao"), (H, "भारत की राजधानी क्या है?")):
         add("out_of_scope", lang, q, other, behaviour="decline")

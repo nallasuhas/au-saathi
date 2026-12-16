@@ -557,15 +557,19 @@ def test_answer_language_is_recognised():
     ("what is the debit card annual fee?", HI, EN),
 ])
 def test_answer_in_the_wrong_language_is_asked_for_again(question, wrong, right):
+    from api.script import INSIST
+
     class TwoAnswers(FakeLLM):
         def stream(self, messages, on_usage=None, **kwargs):
-            self.prompts.append(messages[-1]["content"])
-            yield wrong if len(self.prompts) == 1 else right
+            prompt = messages[-1]["content"]
+            self.prompts.append(prompt)
+            yield right if any(r in prompt for r in INSIST.values()) else wrong
 
     llm = TwoAnswers()
     llm.prompts = []
     text, _ = run(Assistant(FakeSearcher([page("https://x/fees", "AU Gold annual fee INR 349")]), llm), question)
-    assert len(llm.prompts) == 2
+    # The early draft may also have asked, so count the second requests, not all of them.
+    assert sum(any(r in p for r in INSIST.values()) for p in llm.prompts) >= 1
     assert "INR 349" in text and fits(text, router.language(question)) and wrong not in text
 
 

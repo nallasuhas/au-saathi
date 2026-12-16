@@ -237,7 +237,7 @@ def table_context(table: Tag, root: Tag, options: dict[str, str], max_depth: int
         for sib in node.find_previous_siblings():
             if not isinstance(sib, Tag) or _skip(sib) or sib.find("table"):
                 continue
-            text = clean(sib.get_text(" "))
+            text = " ".join(clean(sib.get_text(" ")).split())  # one line: a header can hold a drop-down's chosen value
             if 0 < len(text) <= 100:
                 labels.append(text)
                 break

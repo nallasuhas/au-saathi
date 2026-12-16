@@ -116,6 +116,43 @@ The five questions still marked wrong, by our reading:
 
 Allowing for those, AU Saathi handled 121 of the 122 development questions as intended. The figure we report is still the judge's: **96%**.
 
+## New pages and AU's rate change, 17 Dec 2026
+
+On 16 Dec we added 52 pages and 6 PDFs that a person saved from a browser (see [ingestion.md](ingestion.md)), so the index grew from
+247 to 303 documents. The saved fixed deposit page carried AU's rate revision "w.e.f. 16th December, 2026", so the benchmark changed too:
+
+- **13 items updated**, all by `eval/datasets/make_answers_v1.py`, which still checks every figure against the page it comes from.
+  11 are FD rate figures (for example 3 years 7.40% to 7.25%; highest regular rate now 24 to 30 months at 7.60%). Four of these are
+  hidden items (a040, a073, a078, a099): only their figure changed, never the question. Splits are unchanged.
+- **Two "not found" questions became answerable**: medium locker rent (the locker fee PDF) and the UPI Lite limit (a blog page). They
+  now expect an answer. The CEO question still expects "not found"; its check now looks for a name rather than the word "CEO".
+- **One extraction bug found and fixed.** On the newly saved fee page each account's table heading came out on two lines, so search
+  no longer knew which tables belong to which account (first run: 90%). Headings are now kept on one line, with a test.
+
+| AU Saathi, development set (122) | 16 Dec, old index | 17 Dec, new index |
+|---|---|---|
+| Right behaviour | 96% | 92% |
+| Answer correct (answerable) | 100% | 96% |
+| Complete | 100% | 99% |
+| Citation on a gold page | 89% | 76% |
+| Citation backs its sentence | n/a | 99% |
+| Unbacked claims | 1.6% | 1.7% |
+| Referral precision / recall | 81% / 93% | 75% / 100% |
+| First words p50 | 2.2 s | 2.4 s |
+
+Plain RAG scored 71% and keyword links 24% on the same run.
+
+What the 10 misses are, read one by one:
+- **AU's site contradicts itself (2).** The FAQ limits a new payee to INR 50,000 for 3 hours, the new limits page says 12 hours; we gave
+  both with citations. The Royale debit card costs INR 499 for Royale account holders and INR 1,399 for others (debit card fee PDF);
+  asked about the Royale account, we gave 1,399. That second one is a real mistake of ours.
+- **Partly answered (1):** the RuPay Classic question got the branch and NetBanking steps but not the app path.
+- **Not judged (1):** a judge timeout.
+- **Judge mistakes (6):** four "not found" replies and two advice refusals that give the channel or decline politely, as asked, but were
+  not counted as declining. Same pattern as in "The judge is not perfectly stable".
+- **Citation on a gold page fell** because gold pages are the FAQs we had on 8 Dec; answers now often cite the matching product page
+  saved on 16 Dec, which also says it. 99% of citations still back the sentence they sit on.
+
 ## Search quality (retrieval benchmark)
 `eval/datasets/retrieval_v0.jsonl`: 62 questions, each with the page that answers it.
 

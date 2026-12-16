@@ -1,0 +1,80 @@
+{
+ "A15": {
+  "skip": "retail FD rate PDF: its address was not saved, and the same rates are on the fixed deposit rates page (A02)"
+ },
+ "A16": {
+  "skip": "non-callable FD rate PDF: address not saved; same rates on the fixed deposit rates page"
+ },
+ "A17": {
+  "skip": "RD rate PDF: address not saved; same rates on the recurring deposit rates page (A06)"
+ },
+ "A19": {
+  "skip": "press release: rates in it date from its release and may be out of date"
+ },
+ "A20": {
+  "skip": "press release of April 2026: its rates are out of date"
+ },
+ "B02": {
+  "skip": "notice of a fee revision from April 2026, replaced by the current service fee page"
+ },
+ "B03": {
+  "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/savings-account/consolidated-SOC-Resident-Savings-Accounts-EN.pdf",
+  "title": "Schedule of charges, resident savings accounts (consolidated)",
+  "page_type": "fees",
+  "found_on": "https://www.au.bank.in/service-fee"
+ },
+ "B04": {
+  "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/debit-card/Debit-Card-SOC.pdf",
+  "title": "Debit card schedule of charges",
+  "page_type": "fees",
+  "found_on": "https://www.au.bank.in/service-fee"
+ },
+ "B05": {
+  "skip": "rates at a glance as on April 2022: out of date"
+ },
+ "B06": {
+  "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+  "title": "Credit card most important terms and conditions, with schedule of charges",
+  "page_type": "fees",
+  "found_on": "https://www.au.bank.in/personal-banking/credit-cards"
+ },
+ "B07": {
+  "skip": "text in this PDF cannot be read (letters repeated by the PDF's fonts)"
+ },
+ "B08": {
+  "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/loan/soc-homeloan-home-loan-soc.pdf",
+  "title": "Home loan schedule of charges",
+  "page_type": "fees",
+  "found_on": "https://www.au.bank.in/service-fee"
+ },
+ "B10": {
+  "url": "https://www.au.bank.in/content-fragmnets/pdf/service-fees/safe-deposit-locker/soc-safe-deposit-bank-locker-soc-safe-deposit-bank-locker.pdf",
+  "title": "Safe deposit locker schedule of charges",
+  "page_type": "fees",
+  "found_on": "https://www.au.bank.in/service-fee"
+ },
+ "B11": {
+  "skip": "internal locker procedures (72 pages): address not saved"
+ },
+ "B12": {
+  "skip": "address not saved"
+ },
+ "B13": {
+  "url": "https://www.au.bank.in/notice-board-language/customer-grievance-redressal-policy/English.pdf",
+  "title": "Customer grievance redressal policy",
+  "page_type": "policy",
+  "found_on": "https://www.au.bank.in/interest-rates"
+ },
+ "B14": {
+  "skip": "address not saved"
+ },
+ "B15": {
+  "skip": "address not saved"
+ },
+ "B16": {
+  "skip": "address not saved"
+ },
+ "B17": {
+  "skip": "address not saved"
+ }
+}

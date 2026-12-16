@@ -58,6 +58,7 @@ The live site currently answers the crawler with a Cloudflare check (HTTP 403, s
 
 ```
 python -m crawler import-audit             # offline, reads ../site-audit
+python -m crawler import-saved ../site-audit/manual   # offline: pages a person saved from a browser (Ctrl+S)
 ```
 
 Those documents carry `source: audit-snapshot-2026-12-08`. The other sitemap URLs are listed in `state.json` as `known_not_fetched`.

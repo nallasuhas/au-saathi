@@ -281,3 +281,38 @@ def test_repeated_phone_number_is_kept():
             "<p>Same sentence</p><p>Same sentence</p></main>")
     texts = [b.text for b in extract(html, BASE + "/x").blocks if b.kind == "text"]
     assert texts == ["Banking", "1800 1200 1200", "Forex Card", "1800 1200 1200", "Same sentence"]
+
+
+def test_import_saved_pages(tmp_path):
+    import json
+
+    from crawler.config import CrawlConfig
+    from crawler.manual_import import import_saved
+
+    saved = tmp_path / "manual" / "A"
+    (saved / "A01_files").mkdir(parents=True)
+    page = ('<html><head><title>FD rates</title><link rel="canonical" href="https://www.au.bank.in/interest-rates/x"></head>'
+            '<body><main><h1>FD rates</h1><p>The rate for 1 year is 6.35% a year for every customer of the bank.</p></main></body></html>')
+    (saved / "A01.html").write_text(page, encoding="utf-8")
+    (saved / "A01_files" / "script.html").write_text("<html></html>", encoding="utf-8")  # browser extras are ignored
+    (saved / "A02.html").write_text(page, encoding="utf-8")  # the same page saved twice
+    (saved / "A03.pdf").write_bytes(b"%PDF-1.4")
+    pdf_map = tmp_path / "map.json"
+    pdf_map.write_text(json.dumps({"A03": {"skip": "address not saved"}}), encoding="utf-8")
+
+    cfg = CrawlConfig()
+    cfg.data_dir = tmp_path / "data"
+    summary = import_saved(cfg, tmp_path / "manual", pdf_map)
+    assert summary["counts"] == {"new": 1, "repeat_file": 1, "skipped": 1}
+    state = json.loads((cfg.data_dir / "state.json").read_text(encoding="utf-8"))
+    entry = state["https://www.au.bank.in/interest-rates/x"]
+    assert entry["status"] == "ok" and entry["source"].startswith("manual-save-")
+
+
+def test_table_labels_are_one_line():
+    from crawler.extract import extract
+
+    html = ('<html><body><main><div><div>Account Type\n<span>AU Value Savings Account</span></div>'
+            '<table><tr><th>Item</th><th>Charge</th></tr><tr><td>Annual fee</td><td>INR 349</td></tr></table></div></main></body></html>')
+    tables = [b for b in extract(html, "https://www.au.bank.in/service-fee").blocks if b.kind == "table"]
+    assert tables and all("\n" not in label for b in tables for label in b.context)

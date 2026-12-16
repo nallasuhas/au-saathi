@@ -6,7 +6,7 @@ Code: `crawler/` and `indexer/`. Commands: `python -m crawler crawl` and then `p
 - Reads `robots.txt` and follows its rules, then reads the sitemaps it lists. That gave **3,398 known URLs**, split into
   blogs 2,062, products 523, FAQs 327, campaigns 230, corporate pages 59 and others.
 - Each page gets a type from its address (product, FAQ, rates, fees, blog, campaign, …). The type is used for ranking and on the dashboard.
-- PDFs linked from pages, such as fee schedules, are recorded. 304 are known but not downloaded yet.
+- PDFs linked from pages, such as fee schedules, are recorded and read with `pdfplumber` (tables kept as tables). 6 are indexed so far, from browser saves; the rest wait for the crawler.
 
 ## Politeness and the Cloudflare block
 - About **1 request per second**, 2 connections at most, 30-second timeout, 3 retries with back-off. The user agent names
@@ -19,8 +19,18 @@ Code: `crawler/` and `indexer/`. Commands: `python -m crawler crawl` and then `p
   Cloudflare challenge. The crawler itself, a moment later, got 403 for the sitemap on all four tries (`data/runs/20261216T114938Z`),
   so we stopped it again. Cloudflare evidently tells the two programs apart by more than their name. Making the crawler imitate
   another program would be getting around the check, so we won't; the fix is for AU to allow our crawler.
-- Meanwhile the index uses a saved snapshot of **247 pages** checked on 8 Dec 2026. These are 208 of the 327 FAQs, the fee
-  and interest rate pages, and some product and blog pages. The dashboard shows this coverage and the block clearly.
+- Meanwhile the index uses pages saved by people, never fetched by us around the block:
+  - **247 pages** from the site audit of 8 Dec 2026: 208 of the 327 FAQs, the fee and interest rate pages, and some product and blog pages.
+  - **52 pages and 6 PDFs** saved from a browser on 16 Dec 2026 (Ctrl+S), imported with `python -m crawler import-saved <folder>`
+    (`crawler/manual_import.py`): all rate pages, savings, current account, deposit, card and app pages, loan FAQs, and the
+    debit card, locker, home loan, credit card and resident savings fee PDFs.
+  - Each saved HTML page names its own address in its canonical link. A saved PDF does not, so `crawler/manual_pdfs.json` records
+    where each one is linked from. A PDF whose address we could not confirm, or that is out of date (old press releases, a 2022
+    rate sheet, a fee notice already replaced), is skipped, so nothing is cited to an address we cannot show.
+  - Total: **303 documents, 1,386 passages, 3,502 table facts**. The dashboard shows this coverage and the block clearly.
+- **Freshness in practice:** the fixed deposit rate page saved on 16 Dec says "w.e.f. 16th December, 2026", and several rates changed
+  since 8 Dec (3 years: 7.40% to 7.25%; the highest regular rate moved to 24 to 30 months at 7.60%). The import recorded the page as
+  changed, the index picked the new rates up, and the benchmark answers were updated to match (see [evaluation.md](evaluation.md)).
 
 ## Cleaning and extraction
 - Removes menus, footers, cookie banners and other repeated blocks. A block counts as boilerplate when it appears on at

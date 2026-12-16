@@ -5,7 +5,7 @@ The admin dashboard (`admin/`, see the README) reads the same files the API writ
 
 | Tab | Shows |
 |---|---|
-| Crawl | Last successful update, last run, failures, coverage (247 of 3,398 known pages), a refresh button with live progress, and a clear notice when the website blocks the crawler |
+| Crawl | Last successful update, last run, failures, coverage (303 of 3,398 known pages), a refresh button with live progress, and a clear notice when the website blocks the crawler |
 | Freshness and conflicts | Legacy and old pages, past-year campaigns, fee conflicts between documents, cards with different fees |
 | Content gaps | Questions answered "couldn't find" or from weak matches, grouped by topic |
 | Feedback | Thumbs up or down with comments, with a review queue |

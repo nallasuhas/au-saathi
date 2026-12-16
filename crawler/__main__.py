@@ -2,6 +2,7 @@
 
   crawl     discover URLs from the sitemaps and fetch them politely
   import-audit  load the pages saved by the 8 Dec site audit (offline)
+  import-saved  load pages a person saved from their browser (offline)
   status    print the last run summary
   extract   extract one saved HTML or PDF file (debugging)
 """
@@ -39,6 +40,10 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("--audit-dir", type=Path, default=PROJECT_ROOT.parent / "site-audit")
     i.add_argument("--data-dir", type=Path)
 
+    m = sub.add_parser("import-saved", help="load pages a person saved from their browser, no network")
+    m.add_argument("folder", type=Path)
+    m.add_argument("--data-dir", type=Path)
+
     e = sub.add_parser("extract", help="extract a saved file")
     e.add_argument("file", type=Path)
     e.add_argument("--url", required=True)
@@ -59,6 +64,10 @@ def main(argv: list[str] | None = None) -> int:
         summary = asyncio.run(Crawler(cfg).run(args.limit, args.section, args.skip_fresh_hours))
         print(json.dumps(summary, indent=2, ensure_ascii=False))
         return 0 if summary["status"] in ("ok", "partial") else 2
+    if args.cmd == "import-saved":
+        from .manual_import import import_saved
+        print(json.dumps(import_saved(cfg, args.folder), indent=2, ensure_ascii=False))
+        return 0
     if args.cmd == "import-audit":
         print(json.dumps(import_audit(cfg, args.audit_dir), indent=2, ensure_ascii=False))
         return 0
