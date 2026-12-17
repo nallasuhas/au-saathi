@@ -20,7 +20,7 @@ from typing import Annotated, Any, Callable
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from crawler.config import PROJECT_ROOT, CrawlConfig
+from crawler.config import NOT_AUTHORISED, PROJECT_ROOT, CrawlConfig, crawl_authorised
 from crawler.crawl import Crawler, freshness_flags
 
 from .session import RateLimit
@@ -135,6 +135,8 @@ def crawl() -> dict[str, Any]:
 
 @router.post("/crawl/refresh", status_code=202)
 def refresh() -> dict[str, Any]:
+    if not crawl_authorised():
+        raise HTTPException(403, {"code": "crawl_not_authorised", "message": NOT_AUTHORISED})
     if not job.start():
         raise HTTPException(409, {"code": "already_running"})
     return {"running": True}

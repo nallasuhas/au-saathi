@@ -316,3 +316,28 @@ def test_table_labels_are_one_line():
             '<table><tr><th>Item</th><th>Charge</th></tr><tr><td>Annual fee</td><td>INR 349</td></tr></table></div></main></body></html>')
     tables = [b for b in extract(html, "https://www.au.bank.in/service-fee").blocks if b.kind == "table"]
     assert tables and all("\n" not in label for b in tables for label in b.context)
+
+
+def test_crawl_command_refuses_until_au_authorises_crawling(monkeypatch, tmp_path, capsys):
+    import crawler.__main__ as cli
+
+    class MustNotRun:
+        def __init__(self, *args, **kwargs):
+            raise AssertionError("the crawler must not start")
+
+    monkeypatch.setattr(cli, "Crawler", MustNotRun)
+    for value in (None, "no", "off"):
+        if value is None:
+            monkeypatch.delenv("CRAWL_AUTHORISED", raising=False)
+        else:
+            monkeypatch.setenv("CRAWL_AUTHORISED", value)
+        assert cli.main(["crawl", "--limit", "1", "--data-dir", str(tmp_path)]) == 3
+        assert "not authorised" in capsys.readouterr().err
+
+
+def test_crawl_switch_accepts_only_a_clear_yes(monkeypatch):
+    from crawler.config import crawl_authorised
+
+    for value, expected in (("yes", True), ("YES", True), ("true", True), ("1", True), ("no", False), ("", False), ("y", False)):
+        monkeypatch.setenv("CRAWL_AUTHORISED", value)
+        assert crawl_authorised() is expected

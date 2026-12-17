@@ -80,8 +80,12 @@ systems. What our code and our run history show:
 - **Load tests hit only our own stack.** Locust and the rate-limit check point at our API on `127.0.0.1` (commands in the README;
   [eval/load/results/REPORT.md](../eval/load/results/REPORT.md): one uvicorn process on the same laptop). The 200-visitor run used
   fake models and sent nothing outside the laptop. The 20-visitor real-model run sent model calls to Nebius, not to AU.
-- **Not enforced in code yet:** the crawler has no on/off switch for "AU has authorised this". Today the rule is written next to
-  the Refresh button and in the README. An explicit setting that keeps the crawler off unless it is set would be the stronger control.
+- **Authorisation is enforced in code.** Live crawling is off unless `CRAWL_AUTHORISED=yes` is set (`.env.example` ships `no`;
+  `crawl_authorised()` in `crawler/config.py`). Until then `python -m crawler crawl` exits with code 3 and the dashboard's
+  "Refresh now" gets HTTP 403 `crawl_not_authorised`, both saying that AU has not authorised crawling and that nothing was sent.
+  The check runs before any request is made. Tests: `test_crawl_command_refuses_until_au_authorises_crawling` and
+  `test_crawl_switch_accepts_only_a_clear_yes` (`crawler/tests`), `test_refresh_refuses_until_au_authorises_crawling`
+  (`api/tests/test_admin.py`). Importing saved pages (`import-audit`, `import-saved`) makes no requests and needs no switch.
 
 ## Known limits
 - The injection filter matches patterns. New phrasings and other languages can get past it, and then only the prompt

@@ -33,7 +33,10 @@ export function CrawlTab(props: TabProps) {
       await call("crawl/refresh", {});
       setProblem("");
     } catch (e) {
-      setProblem((e as ApiError).status === 409 ? "A crawl is already running." : (e as Error).message);
+      const status = (e as ApiError).status;
+      setProblem(status === 409 ? "A crawl is already running."
+        : status === 403 ? "Crawling is off: AU has not authorised crawling its website, so nothing was sent. The server's .env needs CRAWL_AUTHORISED=yes once AU allows it."
+        : (e as Error).message);
     }
     await load();
   };

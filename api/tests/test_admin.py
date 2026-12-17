@@ -61,7 +61,26 @@ def test_every_call_needs_the_token(client, monkeypatch):
     assert client.get("/admin/v1/ops", headers={"Authorization": "Bearer "}).status_code == 503
 
 
+def test_refresh_refuses_until_au_authorises_crawling(client, monkeypatch):
+    def must_not_run(say):
+        raise AssertionError("the crawler must not start")
+
+    admin.job.make = must_not_run
+    for value in (None, "", "no", "maybe"):
+        if value is None:
+            monkeypatch.delenv("CRAWL_AUTHORISED", raising=False)
+        else:
+            monkeypatch.setenv("CRAWL_AUTHORISED", value)
+        r = client.post("/admin/v1/crawl/refresh", headers=AUTH)
+        assert r.status_code == 403
+        assert r.json()["detail"]["code"] == "crawl_not_authorised"
+        assert "not authorised" in r.json()["detail"]["message"]
+    assert not admin.job.running
+
+
 def test_blocked_crawl_is_reported_clearly(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("CRAWL_AUTHORISED", "yes")
+
     async def no_wait(_seconds):
         return None
 
@@ -79,7 +98,8 @@ def test_blocked_crawl_is_reported_clearly(client, tmp_path, monkeypatch):
     assert any("blocked" in m or "403" in m for m in seen["messages"])
 
 
-def test_only_one_crawl_at_a_time(client):
+def test_only_one_crawl_at_a_time(client, monkeypatch):
+    monkeypatch.setenv("CRAWL_AUTHORISED", "yes")
     admin.job.running = True
     assert client.post("/admin/v1/crawl/refresh", headers=AUTH).status_code == 409
 

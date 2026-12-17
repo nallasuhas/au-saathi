@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from .audit_import import import_audit
-from .config import PROJECT_ROOT, CrawlConfig
+from .config import NOT_AUTHORISED, PROJECT_ROOT, CrawlConfig, crawl_authorised
 from .crawl import Crawler, extract_local
 
 
@@ -55,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
         cfg.data_dir = args.data_dir
 
     if args.cmd == "crawl":
+        if not crawl_authorised():
+            print(NOT_AUTHORISED, file=sys.stderr)
+            return 3
         if args.rate:
             cfg.rate_per_sec = args.rate
         if args.concurrency:

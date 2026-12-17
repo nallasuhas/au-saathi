@@ -21,6 +21,16 @@ def _load_dotenv(path: Path) -> None:
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _load_dotenv(PROJECT_ROOT / ".env")
 
+NOT_AUTHORISED = (
+    "Crawling is off: AU Small Finance Bank has not authorised crawling www.au.bank.in. "
+    "Nothing was sent to the website. Once AU allows it, set CRAWL_AUTHORISED=yes in .env and restart."
+)
+
+
+def crawl_authorised() -> bool:
+    """Off unless CRAWL_AUTHORISED is set to yes. Guards every way of starting a live crawl (CLI and dashboard)."""
+    return os.environ.get("CRAWL_AUTHORISED", "").strip().lower() in ("yes", "true", "1")
+
 
 @dataclass
 class CrawlConfig:

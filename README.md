@@ -67,7 +67,8 @@ permission. Full list: [docs/limitations.md](docs/limitations.md).
 ## Controlled testing
 
 Nothing in the demo, the benchmark or the load tests contacts AU's website: they all run on our own machine from the saved pages
-in `snapshot/`. Only the crawler fetches from AU. It sends at most 1 request a second (`CRAWL_RATE_PER_SEC`), follows
+in `snapshot/`. Only the crawler fetches from AU, and it stays off until AU authorises crawling (`CRAWL_AUTHORISED=yes` in `.env`; the default
+is `no`, and both the crawl command and the dashboard refuse). When on, it sends at most 1 request a second (`CRAWL_RATE_PER_SEC`), follows
 `robots.txt`, stops by itself after 10 blocked responses in a row, and does not get around bot protection. Load tests target only
 our own API on 127.0.0.1. Every contact we have made with AU's site, with dates:
 [docs/threat-model.md](docs/threat-model.md#controlled-testing-no-load-on-aus-systems).
@@ -182,7 +183,8 @@ add `-v` to delete the index volume as well.
 `python -m api.llm_check --list` lists the models your key can use. To try others, change `LLM_MODEL_SMALL` and `LLM_MODEL_LARGE`
 in `.env`, then run `python -m api.llm_check` for a test answer. Changing `EMBED_MODEL` needs an index rebuild.
 
-Crawl (about 1 hour at 1 request per second; only once AU allows it, see below):
+Crawl (about 1 hour at 1 request per second). Only once AU allows it: set `CRAWL_AUTHORISED=yes` in `.env` first, otherwise
+the command refuses and sends nothing:
 
 ```
 python -m crawler crawl --limit 20         # trial run first
@@ -270,8 +272,8 @@ npm start              # http://localhost:5174
 npm run test:browser   # needs ADMIN_TOKEN set in the shell too; saves docs/screenshots/admin-*.png
 ```
 
-Without a token the dashboard stays off. "Refresh now" sends real requests to www.au.bank.in, so press it only once the bank has
-allowed our crawler. The dashboard runs on one API process; a crawl started there stops if that process stops.
+Without a token the dashboard stays off. "Refresh now" sends real requests to www.au.bank.in, so it refuses unless
+`CRAWL_AUTHORISED=yes` is set, which should happen only once the bank has allowed our crawler. The dashboard runs on one API process; a crawl started there stops if that process stops.
 
 ## Load test
 
