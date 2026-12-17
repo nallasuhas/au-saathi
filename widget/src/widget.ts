@@ -1,10 +1,10 @@
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { Api, ApiError, type Citation, type Lang, type PageLink } from "./api.js";
 import { readable } from "./color.js";
-import { listen, speechSupported } from "./speech.js";
+import { listen, speak, speechSupported, voiceSupported } from "./speech.js";
 import { BCP47, STRINGS, formatDate, type Strings } from "./strings.js";
 import { styles } from "./styles.js";
-import { blocks, isKeywords, safeHref, spoken, type Inline } from "./text.js";
+import { blocks, forSpeech, isKeywords, safeHref, spoken, type Inline } from "./text.js";
 
 export type LangChoice = Lang | "auto";
 
@@ -41,6 +41,8 @@ const CLOSE = "M18.3 4.3 12 10.6 5.7 4.3 4.3 5.7l6.3 6.3-6.3 6.3 1.4 1.4 6.3-6.3
 const SEND = "M3 20.5v-6.7L13 12 3 10.2V3.5L22 12z";
 const MIC =
   "M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.6a8 8 0 0 0 7-7.9z";
+const SPEAKER = "M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z";
+const STOP = "M6 6h12v12H6z";
 const THUMB = "M2 10h4v11H2zM8 21h9.5a2 2 0 0 0 2-1.6l1.5-7A2 2 0 0 0 19 10h-5.5l.8-4.2A2.3 2.3 0 0 0 12 3L8 9.5z";
 
 export class AuSaathiWidget extends LitElement implements WidgetOptions {
@@ -57,6 +59,7 @@ export class AuSaathiWidget extends LitElement implements WidgetOptions {
     live: { state: true },
     status: { state: true },
     stopListening: { state: true },
+    reading: { state: true },
   };
 
   api = "";
@@ -71,6 +74,8 @@ export class AuSaathiWidget extends LitElement implements WidgetOptions {
   private live: string[] = [];
   private status = "";
   private stopListening?: () => void;
+  private reading?: Answer;
+  private stopReading?: () => void;
   private client?: Api;
   private following = false;
 
@@ -102,6 +107,7 @@ export class AuSaathiWidget extends LitElement implements WidgetOptions {
 
   async close(): Promise<void> {
     this.stopListening?.();
+    this.stopReading?.();
     this.isOpen = false;
     await this.updateComplete;
     this.renderRoot.querySelector<HTMLElement>(".launcher")?.focus();
@@ -133,6 +139,7 @@ export class AuSaathiWidget extends LitElement implements WidgetOptions {
     question = question.trim().slice(0, 1000);
     if (!question || this.busy) return;
     this.stopListening?.();
+    this.stopReading?.();
     const client = this.connection;
     const answer: Answer = { text: "", lang: this.uiLang, busy: true, cites: [], pages: [], followUps: [] };
     this.turns = [...this.turns, { question, answer }];
@@ -186,6 +193,22 @@ export class AuSaathiWidget extends LitElement implements WidgetOptions {
     } catch {
       this.status = this.t.offline;
     }
+  }
+
+  private toggleReading(a: Answer): void {
+    const was = this.reading;
+    this.stopReading?.();
+    this.reading = this.stopReading = undefined;
+    if (was === a) return;
+    this.reading = a;
+    this.stopReading = speak(forSpeech(a.text), a.lang === "hi" ? "hi-IN" : "en-IN", () => {
+      if (this.reading === a) this.reading = this.stopReading = undefined;
+    });
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.stopReading?.();
   }
 
   private toggleMic(): void {
@@ -283,8 +306,16 @@ export class AuSaathiWidget extends LitElement implements WidgetOptions {
       const comment = (e.currentTarget as HTMLElement).querySelector("textarea")!.value.trim();
       if (comment) void this.rate(a, a.rating!, comment);
     };
-    return html`<div class="rate" role="group" aria-label=${t.helpful}>
-        <span class="muted" aria-hidden="true">${a.rating ? t.thanks : t.helpful}</span>${button("up")}${button("down")}
+    const reading = this.reading === a;
+    const readLabel = reading ? t.stopReading : t.readAloud;
+    return html`<div class="tools">
+        <div class="rate" role="group" aria-label=${t.helpful}>
+          <span class="muted" aria-hidden="true">${a.rating ? t.thanks : t.helpful}</span>${button("up")}${button("down")}
+        </div>
+        ${voiceSupported() && !a.busy && a.text
+          ? html`<button class="icon read" aria-label=${readLabel} title=${readLabel} aria-pressed=${reading}
+              @click=${() => this.toggleReading(a)}>${icon(reading ? STOP : SPEAKER)}</button>`
+          : nothing}
       </div>
       ${a.rating && !a.commented
         ? html`<form class="comment" @submit=${submit}>

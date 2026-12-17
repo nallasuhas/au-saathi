@@ -345,6 +345,7 @@ def ops(days: int = 7) -> dict[str, Any]:
         "tokens_in": sum(t["in"] for t in tokens), "tokens_out": sum(t["out"] for t in tokens),
         "cost": sum(r["cost_usd"] for r in rows), "sessions": len({r["session"] for r in rows}),
         "figures_dropped": sum(r["figures_dropped"] for r in rows),
+        "fallbacks": sum(1 for r in rows if r.get("fallback_used")),
         "by_route": [{"route": name, **timings(group), "cost": sum(r["cost_usd"] for r in group)}
                      for name, group in sorted(routes.items(), key=lambda g: -len(g[1]))],
         "bucket": "hour" if by_hour else "day", "over_time": [{"at": k, "requests": n} for k, n in sorted(buckets.items())],

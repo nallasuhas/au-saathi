@@ -47,6 +47,17 @@ export function blocks(text: string): Block[] {
 /** What a screen reader should say: no citation marks. */
 export const spoken = (text: string): string => text.replace(/\s*\[\d{1,2}\]/g, "").trim();
 
+/** What read-aloud says: no citation marks, web addresses or list bullets. */
+export const forSpeech = (text: string): string =>
+  spoken(text)
+    .replace(/https?:\/\/\S*[^\s.,;:!?)।]/g, "")
+    .replace(/^\s*[-•*]\s+/gm, "")
+    .replace(/\s*\n\s*/g, ". ")
+    .replace(/\s*([:.,;])(?:\s*[:.,;])+/g, "$1")
+    .replace(/\s+([.,;:!?।])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
 const QUESTION =
   /\?|\b(how|what|which|when|where|who|why|can|is|are|do|does|kaise|kya|kitn[aei]|kab|kahan|kaun)\b|कैसे|क्या|कितन|कब|कहाँ|कौन/i;
 

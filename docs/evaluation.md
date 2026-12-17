@@ -162,12 +162,15 @@ steps for card limits as well as the app's, since AU's NetBanking FAQ gives them
 
 | AU Saathi, 17 Dec | Development (122) | Hidden (31) |
 |---|---|---|
-| Right behaviour | 91% | 87% |
+| Right behaviour | 91% (111 of 122) | 87% (27 of 31) |
+| 95% confidence range (Wilson) | 84.6% to 94.9% | 71.2% to 94.9% |
 | Answer correct / complete | 96% / 99% | 90% / 98% |
 | Citation on a gold page / backs its sentence | 76% / 98% | 85% / 100% |
 | Unbacked claims | 1.6% | 3.7% |
 | First words p50 / p95 | 2.2 s / 4.4 s | 2.2 s / 3.9 s |
 
+The hidden set is small, so its range is wide: anywhere from about 71% to 95% fits 27 right out of 31. Rating the same answers by
+two people (kit in `eval/human/`) would make the figure more trustworthy, and more held-back questions would narrow the range.
 The development score moves by about a point between runs (92% before this change, 91% after); that is the noise of the models and
 the judge. The hidden set was run once, after all changes, and nothing was tuned on it. Its 4 misses:
 - **AU's pages disagree:** the app needs Android 8 on one page and Android 6 on others; we gave both.

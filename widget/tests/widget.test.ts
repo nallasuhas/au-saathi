@@ -3,7 +3,7 @@ import { readEvents } from "../src/api.js";
 import { contrast, readable } from "../src/color.js";
 import { mount, type AuSaathiWidget } from "../src/index.js";
 import { STRINGS } from "../src/strings.js";
-import { blocks, inline, isKeywords, safeHref, spoken } from "../src/text.js";
+import { blocks, forSpeech, inline, isKeywords, safeHref, spoken } from "../src/text.js";
 
 const sse = (...events: [string, unknown][]) => events.map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`).join("");
 const CITE = {
@@ -22,6 +22,12 @@ test("text becomes citations, links and lists, never HTML", () => {
   expect(blocks("Steps:\n1. A\n\n2. B\n- c").map((b) => [b.type, b.items.length])).toEqual([["p", 1], ["ol", 2], ["ul", 1]]);
   expect(spoken("It is 349 [1][2].")).toBe("It is 349.");
   expect(safeHref("javascript:alert(1)")).toBe("#");
+});
+
+test("read-aloud text has no citation marks, web addresses or bullets", () => {
+  expect(forSpeech("Block it now [1]:\n- In the AU 0101 app [2]\n- Call 1800 1200 1200\nSee https://www.au.bank.in/x [3].")).toBe(
+    "Block it now: In the AU 0101 app. Call 1800 1200 1200. See.");
+  expect(forSpeech("सालाना शुल्क INR 349 है [1]।")).toBe("सालाना शुल्क INR 349 है।");
 });
 
 test("short keywords are told apart from questions", () => {
@@ -152,4 +158,49 @@ test("Escape closes the panel and Tab stays inside it", async () => {
 test("the microphone is hidden when the browser cannot listen", async () => {
   await widget.open();
   expect($(".ask").querySelectorAll("button")).toHaveLength(1);
+});
+
+test("the read-aloud button is hidden when the browser cannot speak", async () => {
+  vi.stubGlobal("speechSynthesis", undefined);
+  await widget.open();
+  await widget.ask("what is the fee");
+  expect($(".read")).toBeNull();
+});
+
+test("read-aloud speaks the cleaned answer in a matching voice, and a second press stops it", async () => {
+  const spoken: { text: string; lang: string; voice: unknown }[] = [];
+  let cancels = 0;
+  class Utterance {
+    lang = ""; voice: unknown = null; onend: (() => void) | null = null; onerror: (() => void) | null = null;
+    constructor(readonly text: string) {}
+  }
+  vi.stubGlobal("SpeechSynthesisUtterance", Utterance);
+  vi.stubGlobal("speechSynthesis", {
+    getVoices: () => [{ lang: "en-US" }, { lang: "en-IN", name: "India" }, { lang: "hi-IN", name: "Hindi" }],
+    speak: (u: Utterance) => spoken.push({ text: u.text, lang: u.lang, voice: u.voice }),
+    cancel: () => cancels++,
+  });
+  await widget.open();
+  await widget.ask("debit card ki annual fee kitni hai");
+  const button = () => $<HTMLButtonElement>(".read");
+  expect(button().getAttribute("aria-label")).toBe(STRINGS.en.readAloud);
+  expect(button().tagName).toBe("BUTTON"); // reachable and pressable from the keyboard
+  button().click();
+  await settle();
+  expect(spoken).toEqual([{ text: "Annual fee INR 349 hai.", lang: "en-IN", voice: { lang: "en-IN", name: "India" } }]);
+  expect(button().getAttribute("aria-pressed")).toBe("true");
+  expect(button().getAttribute("aria-label")).toBe(STRINGS.en.stopReading);
+  const before = cancels;
+  button().click();
+  await settle();
+  expect(cancels).toBeGreaterThan(before);
+  expect(spoken).toHaveLength(1);
+  expect(button().getAttribute("aria-pressed")).toBe("false");
+
+  chatReplies = [new Response(sse(["meta", { route: "info", lang: "hi" }], ["delta", { text: "शुल्क 349 है [1]।" }],
+    ["citations", { citations: [CITE] }], ["done", { request_id: "1123456789ab", route: "info", lang: "hi", follow_ups: [] }]))];
+  await widget.ask("शुल्क क्या है");
+  widget.renderRoot.querySelectorAll<HTMLButtonElement>(".read")[1].click();
+  await settle();
+  expect(spoken[1]).toMatchObject({ text: "शुल्क 349 है।", lang: "hi-IN", voice: { lang: "hi-IN", name: "Hindi" } });
 });

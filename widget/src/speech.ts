@@ -28,3 +28,20 @@ export function listen(
   r.start();
   return () => r.stop();
 }
+
+/** Read-aloud uses the browser's own voices; nothing is sent to us. */
+export const voiceSupported = (): boolean =>
+  typeof globalThis.speechSynthesis !== "undefined" && typeof globalThis.SpeechSynthesisUtterance !== "undefined";
+
+/** Read text aloud in an Indian English or Hindi voice. Returns a function that stops it. */
+export function speak(text: string, lang: "en-IN" | "hi-IN", end: () => void): () => void {
+  const synth = globalThis.speechSynthesis;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  const voices = synth.getVoices();
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) ?? voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) ?? null;
+  u.onend = u.onerror = end;
+  synth.speak(u);
+  return () => synth.cancel();
+}

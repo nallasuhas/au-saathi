@@ -51,6 +51,9 @@ On the server (`.env`): `WIDGET_ALLOWED_ORIGINS` (sites allowed to use the API),
 - **No customer data.** The widget never asks for login details. OTPs, PINs, card, account, Aadhaar and PAN numbers typed by
   mistake are masked on the server before logging or any model call, and the customer gets a warning.
 - **Content Security Policy.** The host page must allow the widget's CDN in `script-src` and the API address in `connect-src`. We have not yet tested the widget under a strict policy.
+- **Read aloud** uses the browser's own speech synthesis (`speechSynthesis`), with an en-IN or hi-IN voice. The answer is not sent to us
+  again; some voices are online (Chrome's Google voices), so the browser may send the text to its maker. The button is hidden in
+  browsers without speech synthesis, and citation marks and web addresses are not read out.
 - **Voice input** uses the browser's speech recognition, which in Chrome may send audio to Google. It is off unless the visitor presses the microphone.
 
 ## Versioning and rollback

@@ -25,7 +25,7 @@ The full machine-readable description is [api/openapi.json](api/openapi.json). R
 | `meta` | `{route, lang}`. `route` is `info`, `secure`, `advice`, `out_of_scope`, `ambiguous`, `not_found`, `blocked`, or a fixed rule such as `lost_debit_card`, `fraud`, `otp_shared`, `failed_transaction`, `complaint` |
 | `delta` | `{text}`, a piece of the answer. Only whole sentences that passed the Numbers Guard are sent |
 | `citations` | `{citations: [{n, title, url, section, verified_at, source}]}`. `n` matches the `[n]` marks in the text |
-| `done` | `{request_id, route, lang, first_words_ms, total_ms, figures_dropped, cost_usd, follow_ups}` |
+| `done` | `{request_id, route, lang, first_words_ms, total_ms, figures_dropped, fallback_used, cost_usd, follow_ups}` (`fallback_used`: the backup model wrote this answer) |
 
 Example:
 

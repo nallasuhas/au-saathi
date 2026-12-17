@@ -52,6 +52,13 @@ flowchart LR
 - **No customer data.** Secrets and personal numbers are masked before logging or any model call. Questions that need the
   customer's own account go to the app, NetBanking or the helpline.
 - **Replaceable models.** One client talks to any OpenAI-compatible provider (Nebius now) or AWS Bedrock (`api/llm.py`).
+- **A backup model.** The answer model is asked again twice if it is slow (`api/hedge.py`). If it has said nothing after
+  8 seconds, or every attempt failed, `ANSWER_FALLBACK_MODEL` (DeepSeek-V4-Pro, a different model family) answers, through the
+  same Numbers Guard. If that fails too, the customer gets a short apology with the helplines in their language, never an
+  error page or a half-checked answer. The router already falls back to rules in code when its model fails (`router.fallback`).
+- **Rate questions without a tenure** ("What is the FD rate?") get the best regular and senior citizen rates with their
+  tenures and the full range, worked out in code from every row of AU's rate tables (`api/extremes.py`), then one question
+  back: which tenure, and is the customer a senior citizen. A question that names a tenure gets that tenure's row.
 
 ## What is AI and what is code
 
@@ -68,8 +75,8 @@ no model, and **plain RAG**, the same index and answer model with none of our co
 | Router: what kind of message, the question in full, the parts of a comparison (`api/chat.py`, `api/router.py`) | Model (GLM-5.3-Flash) | Hinglish, typos and follow-ups do not fit rules. If the model fails or is slow, a code fallback routes it | Ambiguous, advice, out-of-scope and follow-up questions; plain RAG has no router |
 | Answer language and script (`api/script.py`) | Code | The question's script decides; a reply in the wrong one is asked for again | Results by language in [evaluation.md](evaluation.md) |
 | Search (`indexer/`) | Model (Qwen3-Embedding-8B vectors) plus code (product tables, keyword fallback) | Meaning-based search finds Hindi and Hinglish questions that keywords miss | Retrieval benchmark: Recall@5 0.97, against 0.71 for our first keyword-plus-local-vector version |
-| Deposit tenure row, highest or lowest rate (`api/tenure.py`, `api/extremes.py`) | Code (table lookup) | Picking a row and comparing numbers is exact in code and error-prone in a model | Fees-and-rates questions (30) |
-| Writing the answer with citations (`api/chat.py`) | Model (GLM-5.3-Flash; DeepSeek-V4-Pro for comparisons and multi-page answers) | Natural answers in three languages from several passages | Answer-correct and citation accuracy, against plain RAG |
+| Deposit tenure row, highest or lowest rate, and the best-rates summary when no tenure is given (`api/tenure.py`, `api/extremes.py`) | Code (table lookup) | Picking a row and comparing numbers is exact in code and error-prone in a model | Fees-and-rates questions (30) |
+| Writing the answer with citations (`api/chat.py`) | Model (GLM-5.3-Flash; DeepSeek-V4-Pro for comparisons and multi-page answers, and as the backup when GLM stalls) | Natural answers in three languages from several passages | Answer-correct and citation accuracy, against plain RAG |
 | Numbers Guard (`api/numbers_guard.py`) | Code | A figure is shown only if the cited passage contains it | Unbacked claims 1.6%, against 4.0% for plain RAG; planted fake passages resisted 3 of 3, against 2 of 3 |
 | **Content pipeline** | | | |
 | Fetching, HTML and PDF extraction, de-duplication (`crawler/`) | Code | Exact, repeatable, polite | `crawler/tests` |

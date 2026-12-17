@@ -11,17 +11,22 @@ source for every sentence.** Built for AUreka 2026, UC1 AI Discovery.
 - **Never makes up a figure.** The Numbers Guard checks every rate and fee against the passage it cites; an unbacked figure is removed and the source link shown instead.
 - **Stays fresh.** AU revised FD rates on 16 Dec 2026; the change was detected and the new rates were served the same day. The dashboard shows what changed, and where AU's pages disagree with each other.
 - **Knows its limits.** Not on AU's pages: says so and gives the official helpline. Account actions (lost card, fraud, transfers): the right channel, never a claim to have done it. No investment advice. Prompt injection and requests for OTPs or card numbers are refused, and such numbers are masked before anything is logged.
+- **Keeps answering when the model stalls.** If the usual answer model is silent for 8 seconds or fails, a second model
+  (DeepSeek-V4-Pro) answers, still checked by the Numbers Guard; if both fail, a polite message with the helpline.
+- **Reads answers aloud** in an Indian English or Hindi voice, using the browser's own speech; it starts only when the visitor presses the speaker button.
 - **Drops into any site** with one script tag or an npm package. About 2 seconds to first words, about USD 0.001 an answer, open-weight models only.
 
 ## Results (benchmark of 153 questions, graded against AU's pages)
 
 | | AU Saathi | Plain RAG (same index and model) | Keyword search links |
 |---|---|---|---|
-| Right behaviour, development set (122) | **91%** | 71% | 24% |
-| Right behaviour, hidden set (31, run once, never tuned on) | **87%** | | |
+| Right behaviour, development set (122) | **91%** (111 of 122; 95% range 85–95%) | 71% | 24% |
+| Right behaviour, hidden set (31, run once, never tuned on) | **87%** (27 of 31; 95% range 71–95%) | | |
 | Unbacked claims | 1.6% | 4.0% | |
 | First words, median | 2.2 s | 1.2 s | |
 
+The ranges are 95% Wilson intervals. The hidden set is small, so its range is wide: only more held-back questions would narrow it, and scoring by two human raters
+would check the AI judge's grading.
 Every miss is read by hand in [docs/evaluation.md](docs/evaluation.md): most are grading mistakes or places where AU's own pages
 disagree. A word-for-word sample of 12 conversations is in [docs/demo-transcript.md](docs/demo-transcript.md).
 

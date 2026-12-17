@@ -30,6 +30,7 @@ class _Budget:
 
 
 EXTRA = _Budget(int(os.environ.get("HEDGE_MAX_EXTRA", "8")))
+FALLBACK_WAIT = float(os.environ.get("FALLBACK_WAIT_S", "8"))
 
 
 def first_result(pool: futures.Executor, call: Callable[[], Any], waits: tuple[float, ...]) -> Any:
@@ -53,16 +54,21 @@ def first_result(pool: futures.Executor, call: Callable[[], Any], waits: tuple[f
 
 
 def first_stream(pool: futures.Executor, make: Callable[[], Iterator[str]], waits: tuple[float, ...],
-                 stall: float = 8.0) -> Iterator[str]:
-    """Stream from whichever attempt speaks first. The others are stopped."""
+                 stall: float = 8.0, fallback: Callable[[], Iterator[str]] | None = None,
+                 fallback_wait: float | None = None) -> Iterator[str]:
+    """Stream from whichever attempt speaks first. The others are stopped.
+
+    When every attempt of `make` has failed or stayed silent through `waits`, `fallback` (another model) gets one try,
+    and the attempts already running may still answer meanwhile. Nothing is passed on before an attempt speaks,
+    so the fallback never continues someone else's half-written answer."""
     out: queue.SimpleQueue = queue.SimpleQueue()
     budget = EXTRA
     stops: list[threading.Event] = []
 
-    def attempt(n: int, stop: threading.Event, extra: bool) -> None:
+    def attempt(n: int, stop: threading.Event, extra: bool, start: Callable[[], Iterator[str]]) -> None:
         stream = None
         try:
-            stream = make()
+            stream = start()
             for piece in stream:
                 if stop.is_set():
                     return
@@ -80,11 +86,15 @@ def first_stream(pool: futures.Executor, make: Callable[[], Iterator[str]], wait
     error: Exception | None = None
     try:
         running = 0
-        for n, wait in enumerate(waits):
-            extra = n > 0 and running > 0
+        plan = [(make, wait) for wait in waits]
+        if fallback is not None:
+            plan.append((fallback, FALLBACK_WAIT if fallback_wait is None else fallback_wait))
+        for n, (start, wait) in enumerate(plan):
+            backup = fallback is not None and n == len(waits)
+            extra = n > 0 and running > 0 and not backup  # the fallback always gets its one try
             if not extra or budget.take():
                 stops.append(threading.Event())
-                pool.submit(attempt, len(stops) - 1, stops[-1], extra)
+                pool.submit(attempt, len(stops) - 1, stops[-1], extra, start)
                 running += 1
             try:
                 winner, piece = out.get(timeout=wait)

@@ -10,6 +10,7 @@ import re
 import threading
 import time
 import uuid
+from dataclasses import replace
 from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -234,7 +235,7 @@ class Assistant:
                     else:
                         hits, best = self.retrieve([question], PASSAGES)
                     if draft is None:
-                        hits = self._focus(hits, f"{guarded.text} {question}")
+                        hits = self._focus(hits, f"{guarded.text} {question}", guarded.text)
                     if self.trace:
                         self.trace(hits)
                     stages["search_ms"] = ms()
@@ -255,13 +256,17 @@ class Assistant:
                             found, cites, dropped = yield from self._checked(pieces, asked, hits, lang, delta)
                             if not found and draft and question != guarded.text:
                                 # Those passages did not answer it. Try once with the full English question.
-                                again = self._focus(self.retrieve([question], PASSAGES)[0], asked)
+                                again = self._focus(self.retrieve([question], PASSAGES)[0], asked, guarded.text)
                                 if {h["chunk_id"] for h in again} - {h["chunk_id"] for h in hits}:
                                     hits = again
                                     if self.trace:
                                         self.trace(hits)
                                     found, cites, dropped = yield from self._checked(
                                         self._generate(question, hits, lang, False, usage), asked, hits, lang, delta)
+                            if found and hits[0]["chunk_id"].startswith("overview-"):
+                                # Best rates and the range were given; the exact rate needs the tenure.
+                                ask = replies.ASK_TENURE_ONLY if extremes.asks_about_seniors(asked) else replies.ASK_TENURE
+                                yield delta(f"\n{ask[lang]}")
                         if not found and route == "secure":
                             yield delta(f"{replies.LOG_IN[lang]}\n{contact}")
                         elif not found and route == "out_of_scope":
@@ -278,14 +283,17 @@ class Assistant:
         usage += draft_usage  # a draft that was not used still cost something, if it has finished
         self.sessions.add(session_id, question, "".join(sent))
         yield "citations", {"citations": cites}
-        done = {"request_id": uuid.uuid4().hex[:12], "route": route, "lang": lang, "first_words_ms": first_words, "total_ms": ms(), "stages": stages,
+        fallback_used = any(getattr(u, "fallback", False) for u in usage)
+        if fallback_used:
+            log.warning("Answered by the fallback model")
+        done = {"request_id": uuid.uuid4().hex[:12], "route": route, "fallback_used": fallback_used, "lang": lang, "first_words_ms": first_words, "total_ms": ms(), "stages": stages,
                 "figures_dropped": dropped, "cost_usd": round(sum(map(cost_usd, usage)), 6)}
         self._log(session_id, guarded, question, done, usage, cites)
         yield "done", {**done, "follow_ups": follow_ups(route, lang, guarded.text, cites)}
 
-    def _focus(self, hits: list[dict], question: str) -> list[dict]:
+    def _focus(self, hits: list[dict], question: str, own: str | None = None) -> list[dict]:
         """Only the deposit rows for the tenure asked about, and the highest or lowest rate worked out in code."""
-        return extremes.add(focus(hits, question), self.rate_rows, question)
+        return extremes.add(focus(hits, question), self.rate_rows, question, own)
 
     def _draft(self, question: str, lang: str, usage: list[Usage]) -> tuple[list[dict], float, Iterator[str] | None]:
         hits, best = self.retrieve([question], PASSAGES)
@@ -320,11 +328,21 @@ class Assistant:
             messages = [
                 {"role": "system", "content": ANSWER_PROMPT.format(style=_STYLE[lang])},
                 {"role": "user", "content": f"<passages>\n{context}\n</passages>\n<question>\n{question}\n</question>\n{reminder}"}]
+            backup = self._fallback_model(large)
             return first_stream(
                 self._pool, lambda: self.llm.stream(messages, large=large, max_tokens=900, temperature=0, on_usage=usage.append),
-                _ANSWER_WAITS)
+                _ANSWER_WAITS,
+                fallback=(lambda: self.llm.stream(messages, large=large, max_tokens=900, temperature=0, model=backup,
+                                                  on_usage=lambda u: usage.append(replace(u, fallback=True)))) if backup else None)
 
         return in_script(ask(_STYLE[lang]), lang, lambda: ask(INSIST[lang]))
+
+    def _fallback_model(self, large: bool) -> str | None:
+        pick = getattr(self.llm, "fallback_for", None)
+        try:
+            return pick(large) if pick else None
+        except RuntimeError:  # no models set
+            return None
 
     def _checked(self, pieces: Iterator[str], asked: str, hits: list[dict], lang: str, delta) -> Iterator[Event]:
         """Pass on whole sentences whose figures are in the cited passage. Returns (found, citations, dropped)."""

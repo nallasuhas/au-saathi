@@ -44,6 +44,9 @@ At 10,000 questions a day that is about USD 9 a day in model costs. Fixed replie
 - **Load test** (`eval/load/results/REPORT.md`): with fake models, one process served 200 simulated visitors (13 questions a second)
   with no errors, adding about 0.3 s at the median. With the real hosted models, 20 visitors made the shared model service slow
   down sharply and return errors. **The model provider is the bottleneck**, so the finale needs a less shared model endpoint.
+- **When the model provider stalls,** the answer is handed to a backup model after 8 seconds of silence (`ANSWER_FALLBACK_MODEL`,
+  `FALLBACK_WAIT_S`). Each use is logged (`fallback_used` in the chat log) and counted on the dashboard's Operations tab
+  ("Backup model used"). Tested on 17 Dec 2026 with the usual model switched off: cited answers from the backup, first words in about 5 s.
 - The search index (LanceDB, about 750 passages) is a local folder and is read-only while serving, so each copy can have its own.
 
 ## High availability and disaster recovery (plan for the AWS finale)

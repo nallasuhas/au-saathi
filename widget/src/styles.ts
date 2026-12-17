@@ -69,9 +69,10 @@ export const styles = css`
   }
   .chip:hover { background: var(--soft); }
   .rate { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; }
-  .rate .icon { min-width: 2rem; min-height: 2rem; color: var(--muted); }
-  .rate .icon[aria-pressed="true"] { background: var(--p); color: #fff; }
-  .rate svg { width: 1.0625rem; height: 1.0625rem; }
+  .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+  .rate .icon, .read { min-width: 2rem; min-height: 2rem; color: var(--muted); }
+  .rate .icon[aria-pressed="true"], .read[aria-pressed="true"] { background: var(--p); color: #fff; }
+  .rate svg, .read svg { width: 1.0625rem; height: 1.0625rem; }
   .rate svg.flip { transform: rotate(180deg); }
   .comment { display: grid; gap: 0.375rem; font-size: 0.875rem; }
   .comment .chip { justify-self: start; }

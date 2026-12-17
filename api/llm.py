@@ -8,6 +8,7 @@ Settings (.env):
   LLM_PROVIDER      nebius | openai | gemini | ollama | bedrock
   LLM_MODEL_SMALL   default answer model
   LLM_MODEL_LARGE   comparisons and multi-page answers
+  ANSWER_FALLBACK_MODEL  answers when the usual model stalls or fails before its first words
   NEBIUS_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY
 """
 from __future__ import annotations
@@ -38,6 +39,7 @@ class Usage:
     output_tokens: int
     latency_ms: int
     first_token_ms: int | None = None
+    fallback: bool = False  # answered by ANSWER_FALLBACK_MODEL because the usual model stalled
 
 
 # These models think before answering unless told otherwise, which costs seconds and can use up
@@ -82,6 +84,7 @@ class LLM:
         self.provider = (provider or os.environ.get("LLM_PROVIDER") or "nebius").lower()
         self.model_small = os.environ.get("LLM_MODEL_SMALL", "")
         self.model_large = os.environ.get("LLM_MODEL_LARGE", "") or self.model_small
+        self.model_fallback = os.environ.get("ANSWER_FALLBACK_MODEL", "")
         if self.provider in OPENAI_COMPATIBLE:
             from openai import OpenAI
 
@@ -103,6 +106,14 @@ class LLM:
             raise RuntimeError("Set LLM_MODEL_SMALL (and optionally LLM_MODEL_LARGE) in .env")
         return m
 
+    def fallback_for(self, large: bool = False) -> str | None:
+        """The model to try when the usual one stalls: a different one, so one outage does not stop both."""
+        usual = self.model(large)
+        for m in (self.model_fallback, self.model_small, self.model_large):
+            if m and m != usual:
+                return m
+        return None
+
     def list_models(self) -> list[str]:
         if self.provider == "bedrock":
             import boto3
@@ -112,8 +123,8 @@ class LLM:
         return sorted(m.id for m in self._client.models.list().data)
 
     def complete(self, messages: list[dict], large: bool = False, max_tokens: int = 700,
-                 temperature: float = 0.1, json_mode: bool = False) -> tuple[str, Usage]:
-        model = self.model(large)
+                 temperature: float = 0.1, json_mode: bool = False, model: str | None = None) -> tuple[str, Usage]:
+        model = model or self.model(large)
         start = time.monotonic()
         if self.provider == "bedrock":
             system = [{"text": m["content"]} for m in messages if m["role"] == "system"]
@@ -139,9 +150,10 @@ class LLM:
         return text, usage
 
     def stream(self, messages: list[dict], large: bool = False, max_tokens: int = 700,
-               temperature: float = 0.1, on_usage: Callable[[Usage], None] | None = None) -> Iterator[str]:
+               temperature: float = 0.1, on_usage: Callable[[Usage], None] | None = None,
+               model: str | None = None) -> Iterator[str]:
         """Yield text pieces as they arrive (the answer engine buffers sentences with figures)."""
-        model = self.model(large)
+        model = model or self.model(large)
         start = time.monotonic()
         first: int | None = None
         tokens = (0, 0)
@@ -154,7 +166,7 @@ class LLM:
 
         if self.provider == "bedrock":
             resp = self._client.converse_stream(
-                modelId=self.model(large),
+                modelId=model,
                 system=[{"text": m["content"]} for m in messages if m["role"] == "system"],
                 messages=[{"role": m["role"], "content": [{"text": m["content"]}]} for m in messages if m["role"] != "system"],
                 inferenceConfig={"maxTokens": max_tokens, "temperature": temperature},

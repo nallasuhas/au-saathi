@@ -4,7 +4,7 @@ import { count, Loading, percent, seconds, Section, Stat, Table, usd } from "../
 
 interface Timing { requests: number; first_p50: number | null; first_p95: number | null; total_p50: number | null; total_p95: number | null; errors: number }
 interface Ops extends Timing {
-  tokens_in: number; tokens_out: number; cost: number; sessions: number; figures_dropped: number;
+  tokens_in: number; tokens_out: number; cost: number; sessions: number; figures_dropped: number; fallbacks: number;
   by_route: (Timing & { route: string; cost: number })[]; bucket: "hour" | "day"; over_time: { at: string; requests: number }[];
 }
 
@@ -35,6 +35,7 @@ export function OpsTab(props: TabProps) {
         <Stat label="First words, median" value={seconds(data.first_p50)} note={`95% within ${seconds(data.first_p95)}`} />
         <Stat label="Full answer, median" value={seconds(data.total_p50)} note={`95% within ${seconds(data.total_p95)}`} />
         <Stat label="Error rate" value={percent(data.errors, data.requests)} note={`${count(data.errors)} failed`} />
+        <Stat label="Backup model used" value={percent(data.fallbacks, data.requests)} note={`${count(data.fallbacks)} answers, when the usual model stalled`} />
         <Stat label="Cost per answer" value={data.requests ? usd(data.cost / data.requests) : "–"} note={`${usd(data.cost)} in total, estimated`} />
         <Stat label="Tokens per answer" value={data.requests ? count(Math.round((data.tokens_in + data.tokens_out) / data.requests)) : "–"}
           note={`${count(data.tokens_in)} in, ${count(data.tokens_out)} out`} />

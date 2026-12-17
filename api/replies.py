@@ -119,6 +119,15 @@ CLOSEST = {"en": "The closest page I found:", "hinglish": "Sabse milta-julta pag
 SEE_SOURCE = {
     "en": "See the source page for the exact figure: {}", "hinglish": "Sahi figure ke liye source page dekhein: {}",
     "hi": "सही आंकड़े के लिए स्रोत पेज देखें: {}"}
+ASK_TENURE = {
+    "en": "Which tenure are you looking at, and are you a senior citizen?",
+    "hinglish": "Aap kitne samay ke liye deposit karna chahte hain, aur kya aap senior citizen hain?",
+    "hi": "आप कितनी अवधि के लिए जमा करना चाहते हैं, और क्या आप वरिष्ठ नागरिक हैं?"}
+ASK_TENURE_ONLY = {
+    "en": "Which tenure are you looking at?",
+    "hinglish": "Aap kitne samay ke liye deposit karna chahte hain?",
+    "hi": "आप कितनी अवधि के लिए जमा करना चाहते हैं?"}
+
 FAILED = {
     "en": "Sorry, I can't answer right now. Please try again in a minute, or contact AU:",
     "hinglish": "Maaf kijiye, abhi jawab nahi de pa raha. Ek minute baad phir try karein, ya AU se sampark karein:",

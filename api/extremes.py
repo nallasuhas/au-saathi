@@ -84,8 +84,82 @@ def passage(rows: list[dict[str, Any]], kind: str) -> dict[str, Any] | None:
             "text": "\n".join(lines), "score": 1.0, "snippet": lines[1][2:]}
 
 
-def add(hits: list[dict[str, Any]], rows: list[dict[str, Any]], question: str) -> list[dict[str, Any]]:
-    """Put the worked-out passage first when the question asks for the highest or lowest rate."""
+# ---------- "What is the FD rate?" with no tenure ----------
+# The full table is long and one tenure picked from it would be arbitrary. So: the best regular and senior citizen rates
+# with their tenures, and the range, worked out in code; then the assistant asks which tenure (chat.py).
+
+_RD = re.compile(r"\b(?:rd|rds|recurring)\b|आरडी|रेकरिंग", _I)
+_SENIOR = re.compile(r"\bsenior|\bvarisht|\bbuzurg|\bbudhe|सीनियर|वरिष्ठ|बुज़ुर्ग|बुजुर्ग", _I)
+# Questions about something other than the headline rate, or a claim to check ("15% milega?"), are left alone.
+_OTHER = re.compile(
+    r"\d\s*%|\bmonthly|\bpayout|\bcrore|\bcr\b|\bnon[- ]?callable|\bbulk|\bnre\b|\bnro\b|\bcalculat|\btax|\btds|\bpremature|"
+    r"\bbreak|\bpenalt|\bloan|\bagainst|\bcompare|\bvs\b|\bversus|\bkaise|\bhow\b|\bwhy\b|\bchange|\bold\b|\bprevious|\bgreen\b"
+    r"|कैसे|क्यों|टैक्स|करोड़|मासिक", _I)
+
+
+def overview_wanted(question: str) -> str | None:
+    """"fd" or "rd" for a short rate question that names no tenure, else None."""
+    if not (_RATE.search(question) and (_DEPOSIT.search(question) or _RD.search(question))):
+        return None
+    if asked(question) or wanted(question) or _OTHER.search(question) or len(question.split()) > 16:
+        return None
+    return "rd" if _RD.search(question) else "fd"
+
+
+def _span(table: list[dict[str, Any]], column: int) -> tuple[Decimal, Decimal, list[dict[str, Any]]] | None:
+    rated = [(rate(f["cells"][column]), f) for f in table if len(f["cells"]) > column and rate(f["cells"][column]) is not None]
+    if not rated:
+        return None
+    top = max(r for r, _ in rated)
+    return min(r for r, _ in rated), top, [f for r, f in rated if r == top]
+
+
+def overview(rows: list[dict[str, Any]], which: str) -> dict[str, Any] | None:
+    """One passage: lowest to highest rate, and the tenure with the highest rate, for regular and senior citizen rates."""
+    def table(url_end: str, *needles: str, without: tuple[str, ...] = ()) -> list[dict[str, Any]]:
+        return [f for f in rows if f["url"].rstrip("/").endswith(url_end)
+                and all(n in " ".join(f["section"]) for n in needles) and not any(w in " ".join(f["section"]) for w in without)]
+
+    if which == "rd":
+        rd = table("recurring-deposits-interest-rates")
+        parts = [("Regular rate", rd, 1), ("Senior citizen rate", rd, 2)]
+        name = "Recurring deposit interest rates"
+    else:
+        page = "fixed-deposit-interest-rates"
+        parts = [("Regular rate (Domestic, NRE and NRO retail fixed deposits, less than INR 3 Crore)",
+                  table(page, "Retail Fixed Deposit", without=("Monthly", "Non-callable", "Senior")), 1),
+                 ("Senior citizen rate (less than INR 3 Crore)", table(page, "Senior Citizen"), 1)]
+        name = "Fixed deposit interest rates"
+    lines = [f"{name}, worked out from every row of the rate tables. The rate depends on the tenure:"]
+    first = None
+    for label, rows_, column in parts:
+        span = _span(rows_, column)
+        if not span:
+            continue
+        low, high, best = span
+        first = first or best[0]
+        tenures = " and ".join(_plain(f["cells"][0]) for f in best)
+        lines.append(f"- {label}: from {low}% to {high}% per annum. Highest: {high}% for {tenures}.")
+    if len(lines) < 3:
+        return None
+    return {"chunk_id": f"overview-{which}", "url": first["url"], "title": first["title"], "section": "", "page_type": "rates",
+            "kind": "table", "verified_at": first["verified_at"], "source": first.get("source", "page"),
+            "text": "\n".join(lines), "score": 1.0, "snippet": lines[1][2:]}
+
+
+def asks_about_seniors(question: str) -> bool:
+    return bool(_SENIOR.search(question))
+
+
+def add(hits: list[dict[str, Any]], rows: list[dict[str, Any]], question: str, own: str | None = None) -> list[dict[str, Any]]:
+    """Put the worked-out passage first when the question asks for the highest or lowest rate.
+
+    A deposit rate question with no tenure gets only the overview passage, so the answer is the best rates and the range
+    rather than one arbitrary row or the whole table. `own` is the customer's own words, when `question` also holds the
+    router's rewording: the summary is decided on those words, and skipped if either names a tenure."""
+    if (which := overview_wanted(own or question)) and not asked(question):
+        if summary := overview(rows, which):
+            return [summary]
     kind = wanted(question)
     extra = passage(rows, kind) if kind else None
     return [extra, *hits] if extra else hits
