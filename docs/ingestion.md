@@ -19,7 +19,7 @@ Code: `crawler/` and `indexer/`. Commands: `python -m crawler crawl` and then `p
   Cloudflare challenge. The crawler itself, a moment later, got 403 for the sitemap on all four tries (`data/runs/20261216T114938Z`),
   so we stopped it again. Cloudflare evidently tells the two programs apart by more than their name. Making the crawler imitate
   another program would be getting around the check, so we won't; the fix is for AU to allow our crawler.
-- Meanwhile the index uses pages saved by people, never fetched by us around the block:
+- Meanwhile the index uses pages saved before the block or by a person in a browser, never fetched by us around the block:
   - **247 pages** from the site audit of 8 Dec 2026: 208 of the 327 FAQs, the fee and interest rate pages, and some product and blog pages.
   - **52 pages and 6 PDFs** saved from a browser on 16 Dec 2026 (Ctrl+S), imported with `python -m crawler import-saved <folder>`
     (`crawler/manual_import.py`): all rate pages, savings, current account, deposit, card and app pages, loan FAQs, and the

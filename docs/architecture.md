@@ -53,5 +53,34 @@ flowchart LR
   customer's own account go to the app, NetBanking or the helpline.
 - **Replaceable models.** One client talks to any OpenAI-compatible provider (Nebius now) or AWS Bedrock (`api/llm.py`).
 
+## What is AI and what is code
+
+We use a model where language is messy (Hinglish, typos, follow-ups, writing the answer) and plain code where a mistake would
+be costly and a rule can be exact (secrets, emergencies, table lookups, checking figures). Each part is measured on the
+153-question benchmark ([evaluation.md](evaluation.md)) against two baselines: **keyword links**, a rules-only site search with
+no model, and **plain RAG**, the same index and answer model with none of our code checks.
+
+| Step | Model or code | Why | How it is measured |
+|---|---|---|---|
+| **Answer path** | | | |
+| Input guard: mask OTP, PAN, card and account numbers; spot prompt injection (`api/guard.py`) | Code (patterns) | Must work every time and before any model sees the text | `api/tests`; attack questions in the benchmark ([threat-model.md](threat-model.md#adversarial-test-results)) |
+| Urgent cases: lost card, fraud, shared OTP, complaint (`api/router.py`, fixed replies in `api/replies.py`) | Code (rules), replies quoted from AU's pages | No wait for a model and the same official steps every time | Secure-channel questions (10) in the benchmark |
+| Router: what kind of message, the question in full, the parts of a comparison (`api/chat.py`, `api/router.py`) | Model (GLM-5.3-Flash) | Hinglish, typos and follow-ups do not fit rules. If the model fails or is slow, a code fallback routes it | Ambiguous, advice, out-of-scope and follow-up questions; plain RAG has no router |
+| Answer language and script (`api/script.py`) | Code | The question's script decides; a reply in the wrong one is asked for again | Results by language in [evaluation.md](evaluation.md) |
+| Search (`indexer/`) | Model (Qwen3-Embedding-8B vectors) plus code (product tables, keyword fallback) | Meaning-based search finds Hindi and Hinglish questions that keywords miss | Retrieval benchmark: Recall@5 0.97, against 0.71 for our first keyword-plus-local-vector version |
+| Deposit tenure row, highest or lowest rate (`api/tenure.py`, `api/extremes.py`) | Code (table lookup) | Picking a row and comparing numbers is exact in code and error-prone in a model | Fees-and-rates questions (30) |
+| Writing the answer with citations (`api/chat.py`) | Model (GLM-5.3-Flash; DeepSeek-V4-Pro for comparisons and multi-page answers) | Natural answers in three languages from several passages | Answer-correct and citation accuracy, against plain RAG |
+| Numbers Guard (`api/numbers_guard.py`) | Code | A figure is shown only if the cited passage contains it | Unbacked claims 1.6%, against 4.0% for plain RAG; planted fake passages resisted 3 of 3, against 2 of 3 |
+| **Content pipeline** | | | |
+| Fetching, HTML and PDF extraction, de-duplication (`crawler/`) | Code | Exact, repeatable, polite | `crawler/tests` |
+| Passages and table facts (`indexer/chunking.py`) | Code | Keeps each table row with its headings so figures stay findable | `indexer/tests`; retrieval benchmark |
+| Stale and conflicting content (`crawler/crawl.py` `freshness_flags`, `api/admin.py` `conflicts`) | Code | Dates and figures compared exactly; every flag shows the pages behind it | `api/tests/test_admin.py`; the dashboard's freshness page |
+| **Grading** | | | |
+| Judge (`eval/judge.py`) | Model (`openai/gpt-oss-120b`, a different family from our answer models) | Grades 153 answers in three languages the same way each time | Every miss read by hand in [evaluation.md](evaluation.md); the judge is not perfectly stable, and a two-person rating kit is in `eval/human/` |
+
+**Overall:** right behaviour 91% for AU Saathi, 71% for plain RAG and 24% for keyword links (development set, 122 questions).
+On the 31 held-back questions, which we never tuned on, AU Saathi scored 87%. That is the fairer figure, because we tuned on
+the development set. Where we are unsure, the assistant says so: "couldn't find" with the official helpline, instead of a guess.
+
 See [api.md](api.md), [ingestion.md](ingestion.md), [evaluation.md](evaluation.md), [threat-model.md](threat-model.md)
 and [operations.md](operations.md) for details.

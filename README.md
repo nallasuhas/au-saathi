@@ -59,10 +59,18 @@ More in [docs/architecture.md](docs/architecture.md). Admin dashboard: [crawl](d
 
 ## Honest limits
 
-AU's website blocks automated crawling (Cloudflare), and we did not get around it. The index holds 303 documents people saved from a
-browser on 8 and 16 Dec 2026, out of 3,398 known URLs: FAQs, all rate pages, the main savings, deposit, card and app pages, and 6 fee
+AU's website blocks automated crawling (Cloudflare), and we did not get around it. The index holds 303 documents: 245 from a
+read-only site audit on 8 Dec 2026 and 58 that a person saved from a browser on 16 Dec, out of 3,398 known URLs: FAQs, all rate pages, the main savings, deposit, card and app pages, and 6 fee
 PDFs. Most loan, insurance and investment pages are missing. The crawler and daily refresh are built and tested and need only AU's
 permission. Full list: [docs/limitations.md](docs/limitations.md).
+
+## Controlled testing
+
+Nothing in the demo, the benchmark or the load tests contacts AU's website: they all run on our own machine from the saved pages
+in `snapshot/`. Only the crawler fetches from AU. It sends at most 1 request a second (`CRAWL_RATE_PER_SEC`), follows
+`robots.txt`, stops by itself after 10 blocked responses in a row, and does not get around bot protection. Load tests target only
+our own API on 127.0.0.1. Every contact we have made with AU's site, with dates:
+[docs/threat-model.md](docs/threat-model.md#controlled-testing-no-load-on-aus-systems).
 
 ## Quick start: a working demo from a fresh clone (about 10 minutes)
 
@@ -116,7 +124,7 @@ Click **Ask AU Saathi** in the corner and pick "What is the FD rate for 1 year?"
 The admin dashboard, the benchmark and the load test are optional and described below. With only the snapshot the dashboard's crawl
 page is empty, because crawl history (`data/state.json`) is not in the repository.
 
-**Rebuilding the snapshot ourselves.** The 303 pages came from a browser site audit on 8 Dec (`python -m crawler import-audit
+**Rebuilding the snapshot ourselves.** The 303 pages came from a read-only site audit on 8 Dec (`python -m crawler import-audit
 --audit-dir <folder>`) and from pages a person saved with Ctrl+S on 16 Dec (`python -m crawler import-saved <folder>`). Those raw
 folders (about 480 MB) stay outside the repository; the snapshot is their extracted text. A judge does not need them.
 

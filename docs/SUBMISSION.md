@@ -25,6 +25,11 @@ repository yet.
 | 14 | Recorded demonstration | Written stand-in only: [demo-transcript.md](demo-transcript.md) (12 conversations, word for word, from `python -m eval.demo.run_demo`) and `docs/screenshots/` | **Gap.** No video yet; due 19 Dec |
 | 15 | Final presentation and live demonstration | Deck kept outside this repository; live demo follows the quick start | **Gap** in the repository: add the final deck (or a link to it) before 20 Dec |
 
+**Controlled testing (organisers' guidance, 17 Dec):** no demo, benchmark or load test contacts AU's site, and the crawler is
+rate-limited, follows robots.txt and stops when blocked. Details and the dated list of every contact with AU's site:
+[threat-model.md](threat-model.md#controlled-testing-no-load-on-aus-systems). Which parts are AI and which are rules, and how each
+is measured: [architecture.md](architecture.md#what-is-ai-and-what-is-code).
+
 ## Gaps to close before 20 Dec
 
 1. **Recorded demonstration (14):** record the video and link it here and in the README.
