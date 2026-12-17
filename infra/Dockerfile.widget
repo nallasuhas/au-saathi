@@ -1,0 +1,12 @@
+# Builds the widget and serves its demo page with nginx. Build from the repository root.
+FROM node:22-alpine AS build
+WORKDIR /widget
+COPY widget/package.json widget/package-lock.json ./
+RUN npm ci
+COPY widget/ ./
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY --from=build /widget/demo /usr/share/nginx/html/demo
+COPY --from=build /widget/dist /usr/share/nginx/html/dist
+EXPOSE 80

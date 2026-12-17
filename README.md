@@ -138,6 +138,7 @@ folders (about 480 MB) stay outside the repository; the snapshot is their extrac
 | `eval/` | D. Eval, safety and infra | Benchmark datasets, harness (`python -m eval.run`), judge, load tests, results |
 | `docs/` | everyone | Plan, deliverables checklist, architecture, API docs, threat model, reports |
 | `data/` | A | Crawl output, extracted pages and the search index (not committed; rebuilt by the quick start) |
+| `infra/` | D. Eval, safety and infra | Dockerfiles and the API start script; `docker-compose.yml` is at the root |
 | `snapshot/` | A | The 303 extracted pages we hold, 0.6 MB, so a fresh clone can build the index |
 
 ## Stack
@@ -146,7 +147,27 @@ Python 3.11, FastAPI with server-sent events, LanceDB (vector and keyword search
 embeddings, GLM-5.3-Flash for routing and answers and DeepSeek-V4-Pro for comparisons (both open-weight, hosted on Nebius Token Factory),
 a provider adapter for Amazon Bedrock in the finale, a Lit web component and a React admin. Details: [docs/architecture.md](docs/architecture.md).
 
-No AU infrastructure is provided in Round 3 by default. Finalists get an AWS sandbox (USD 100 budget, ap-south-1 only, SSO credentials, decommissioned 31 Dec); see the organiser's AWS sandbox guide. There is no container image or deployment code yet: the AWS design is a written plan in [docs/operations.md](docs/operations.md). On AWS: App Runner or ECS Fargate, S3, DynamoDB on-demand, Bedrock on-demand. Avoid NAT gateways, OpenSearch Serverless and EKS.
+No AU infrastructure is provided in Round 3 by default. Finalists get an AWS sandbox (USD 100 budget, ap-south-1 only, SSO credentials, decommissioned 31 Dec); see the organiser's AWS sandbox guide. The containers below run the same way on a laptop or a cloud VM; the AWS design (ECS Fargate or App Runner from the same API image) is a written plan in [docs/operations.md](docs/operations.md#high-availability-and-disaster-recovery-plan-for-the-aws-finale) and is the next step. On AWS: App Runner or ECS Fargate, S3, DynamoDB on-demand, Bedrock on-demand. Avoid NAT gateways, OpenSearch Serverless and EKS.
+
+## Run it in containers (Docker)
+
+The same demo with no Python or Node on the machine, only Docker (tested with Docker Desktop 29.5 on Windows, 17 Dec 2026):
+
+```
+copy .env.example .env        # cp on Linux or macOS; then add NEBIUS_API_KEY
+docker compose up --build -d
+docker compose logs -f api    # first start only: unpacks the snapshot and builds the index, about 2 minutes
+```
+
+Open `http://localhost:5173/demo/index.html` once `http://localhost:8000/v1/health` answers. `docker compose down` stops both;
+add `-v` to delete the index volume as well.
+
+- `infra/Dockerfile.api`: Python 3.11 slim, runtime packages only (`requirements-api.txt`, no PyTorch), the code and the page snapshot.
+  Runs as a non-root user with a health check on `/v1/health`. Image about 260 MB compressed.
+- `infra/start-api.sh`: on first start, unpacks the snapshot and builds the index into the `saathi-data` volume; later starts reuse it.
+- `infra/Dockerfile.widget`: builds the widget and serves `demo/` and `dist/` with nginx.
+- Settings and keys come from `.env` at run time (`env_file`); `.dockerignore` keeps `.env`, `data/` and `node_modules/` out of the
+  build, so no key is in any image layer. Both ports are bound to 127.0.0.1 only.
 
 ## Models and crawling (beyond the quick start)
 

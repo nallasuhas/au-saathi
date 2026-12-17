@@ -1,0 +1,28 @@
+# Local demo: the answer API and the widget demo page.
+#   copy .env.example .env      (then add NEBIUS_API_KEY)
+#   docker compose up --build
+#   open http://localhost:5173/demo/index.html
+# The first start builds the search index (about 2 minutes) into the saathi-data volume; later starts reuse it.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.api
+    env_file: .env            # read at run time; .dockerignore keeps it out of the image
+    ports:
+      - "127.0.0.1:8000:8000" # this machine only
+    volumes:
+      - saathi-data:/app/data # pages, index, logs, feedback
+    restart: unless-stopped
+
+  widget:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.widget
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - api
+
+volumes:
+  saathi-data:

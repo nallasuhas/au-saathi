@@ -10,7 +10,7 @@ repository yet.
 | # | Deliverable (brief, section 7) | Where it is | Status |
 | --- | --- | --- | --- |
 | 1 | Working prototype in a demonstration environment | Runs locally from the [quick start](../README.md#quick-start-a-working-demo-from-a-fresh-clone-about-10-minutes): `python -m uvicorn api.main:app --port 8000`, then `npm run demo` in `widget/` and open `http://localhost:5173/demo/index.html` | **Partial.** Local only: there is no hosted demo address yet. AWS (finalist sandbox) is planned, not deployed |
-| 2 | Source code with setup and deployment instructions | This repository; setup in [README.md](../README.md) (Windows and Linux/macOS); `.env.example` for settings; `snapshot/au-pages-2026-12-16.tar.gz` for the pages | **Partial.** Setup is complete and checked. Deployment is a written AWS plan in [operations.md](operations.md#high-availability-and-disaster-recovery-plan-for-the-aws-finale): no Dockerfile, docker compose or infrastructure code yet |
+| 2 | Source code with setup and deployment instructions | This repository; setup in [README.md](../README.md) (Windows and Linux/macOS); `.env.example` for settings; `snapshot/au-pages-2026-12-16.tar.gz` for the pages. Containers: `docker-compose.yml`, `infra/Dockerfile.api`, `infra/Dockerfile.widget`, `infra/start-api.sh` ([README](../README.md#run-it-in-containers-docker)) | **Mostly done.** Local setup and the Docker setup are both checked (17 Dec). Cloud deployment is still a plan: the AWS steps in [operations.md](operations.md#high-availability-and-disaster-recovery-plan-for-the-aws-finale) reuse the API image, but there is no AWS deployment code yet |
 | 3 | Embeddable widget, SDK or npm package | `widget/` (Lit web component). Script tag: `widget/dist/au-saathi.js` after `npm run build`. npm package `au-saathi-widget`: `npm pack` in `widget/`. Guide: [integration.md](integration.md). Live example: `widget/demo/index.html` | Done. Not on the public npm registry; installed from the packed file |
 | 4 | Architecture and data-flow diagrams | [README.md](../README.md#how-it-works) (Mermaid flow), [architecture.md](architecture.md) | Done |
 | 5 | Technology stack, with third-party models, APIs, frameworks and licences | [README.md](../README.md#stack), [third-party.md](third-party.md) | Done |
@@ -29,10 +29,10 @@ repository yet.
 
 1. **Recorded demonstration (14):** record the video and link it here and in the README.
 2. **Final deck (15):** add the PDF or a link.
-3. **Hosted demo (1) and deployment code (2):** either deploy to the AWS sandbox and add the container and deployment files, or say plainly
+3. **Hosted demo (1) and AWS deployment code (2):** either deploy the API image to the AWS sandbox and add the deployment files, or say plainly
    in the deck that the demo runs locally and the AWS design is a plan.
 
 ## Reproducing it
 
-Python 3.11, Node.js 20 or later, and a Nebius Token Factory key. The quick start takes about 10 minutes and under USD 0.01 of model
+Python 3.11, Node.js 20 or later, and a Nebius Token Factory key; or only Docker and the key (`docker compose up --build`). The quick start takes about 10 minutes and under USD 0.01 of model
 use. Nothing in it contacts au.bank.in.

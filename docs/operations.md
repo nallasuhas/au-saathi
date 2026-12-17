@@ -50,12 +50,17 @@ At 10,000 questions a day that is about USD 9 a day in model costs. Fixed replie
 Finalists get an AWS sandbox in ap-south-1 with a USD 100 budget, so the plan uses on-demand, pay-per-use services and avoids
 NAT gateways, OpenSearch and Kubernetes. It is a plan: nothing is deployed on AWS yet.
 
+**What exists today:** container images for the API (`infra/Dockerfile.api`) and the widget demo (`infra/Dockerfile.widget`),
+run together by `docker-compose.yml` (README, "Run it in containers"). Tested locally on 17 Dec 2026: build, first start with index
+build, a cited answer through the widget, restart reusing the index. The AWS steps below deploy the same API image; what is still
+to write is the deployment code (task definition, load balancer, S3 index sync) and the move of state out of the container.
+
 - **Compute:** API containers on ECS Fargate (or App Runner) in two availability zones of ap-south-1 (Mumbai), behind a load balancer
   that handles TLS, health checks (`/v1/health`) and server-sent events.
 - **Models:** Amazon Bedrock on demand in the same region (`LLM_PROVIDER=bedrock`, already in `api/llm.py`), with a second provider
   as fallback. Provisioned throughput would remove the slowdown we measured under load, but costs far more than the sandbox budget. If every model fails, the API already ends the answer with the helplines instead of an error page.
 - **Index and pages:** built offline, stored in S3 with versioning. Each container loads a version at start, and rollback means
-  pointing to the previous version.
+  pointing to the previous version. (Locally the container builds the index on first start into a volume instead.)
 - **State:** rate limits and conversation memory in DynamoDB on demand (or Redis). Logs and feedback to CloudWatch Logs and S3.
 - **Widget:** static files on CloudFront in pinned version folders, so a bad release is rolled back by changing the version in the script tag.
 - **Targets:** recovery time under 30 minutes by redeploying from the container image and the S3 index. Data loss: at most
