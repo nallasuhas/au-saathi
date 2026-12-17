@@ -16,7 +16,8 @@ The bundle is about 40 KB.
 ```
 
 ## Option 2: npm package
-For sites built with React, Angular, Vue or similar. The package `au-saathi-widget` ships typed ES modules.
+For sites built with React, Angular, Vue or similar. The package `au-saathi-widget` ships typed ES modules. It is not on the public
+npm registry yet: run `npm pack` in `widget/` to get `au-saathi-widget-0.1.0.tgz`, then `npm install <path to that file>` in the site.
 
 ```js
 import { mount } from "au-saathi-widget";

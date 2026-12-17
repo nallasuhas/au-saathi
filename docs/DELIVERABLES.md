@@ -1,6 +1,6 @@
 # Submission deliverables (organiser brief, section 7)
 
-The evaluation team must be able to reproduce the solution from these documents.
+The evaluation team must be able to reproduce the solution from these documents. Where each one is now, and what is still missing: [SUBMISSION.md](SUBMISSION.md).
 
 | # | Deliverable | Owner | Ready by | Done |
 | --- | --- | --- | --- | --- |

@@ -64,10 +64,67 @@ browser on 8 and 16 Dec 2026, out of 3,398 known URLs: FAQs, all rate pages, the
 PDFs. Most loan, insurance and investment pages are missing. The crawler and daily refresh are built and tested and need only AU's
 permission. Full list: [docs/limitations.md](docs/limitations.md).
 
+## Quick start: a working demo from a fresh clone (about 10 minutes)
+
+Checked on 17 Dec 2026 from a fresh clone on Windows 11. You need **Python 3.11** (the version we test on), **Node.js 20 or later**
+(we use 24), `git`, and a **Nebius Token Factory API key** (answers and embeddings run there; the whole quick start costs under USD 0.01).
+AU's site blocks automated crawling, so the repository carries the 303 pages we hold, already extracted to text, in
+`snapshot/au-pages-2026-12-16.tar.gz` (0.6 MB). Every command runs from the repository root unless it says `cd`.
+
+**1. Python environment and tests**
+
+| Windows (PowerShell) | Linux or macOS |
+| --- | --- |
+| `py -3.11 -m venv .venv` | `python3.11 -m venv .venv` |
+| `.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
+| `pip install -r requirements.txt` | `pip install -r requirements.txt` |
+| `python -m pytest -q` | `python -m pytest -q` |
+
+`pytest` runs all 219 Python tests offline (no key, no network) in about 20 seconds.
+
+**2. Settings.** Copy `.env.example` to `.env` (`copy .env.example .env` on Windows, `cp .env.example .env` elsewhere) and paste your
+key after `NEBIUS_API_KEY=`. The models are already filled in. `python -m api.llm_check` gives a test answer.
+`.env` is in `.gitignore`; never commit it.
+
+**3. Pages and search index**
+
+```
+tar -xzf snapshot/au-pages-2026-12-16.tar.gz      # writes data/docs/ (303 pages); tar is built into Windows 10 and later
+python -m indexer build --model Qwen/Qwen3-Embedding-8B   # about 90 seconds, about 380,000 embedding tokens
+```
+
+**4. API and widget.** In one terminal (with the venv active):
+
+```
+python -m uvicorn api.main:app --port 8000
+```
+
+In a second terminal:
+
+```
+cd widget
+npm install
+npm run build
+npm test
+npm run demo           # open http://localhost:5173/demo/index.html
+```
+
+Click **Ask AU Saathi** in the corner and pick "What is the FD rate for 1 year?". The answer streams with numbered sources.
+`http://localhost:8000/v1/health` should show 303 documents. Stop both terminals with Ctrl+C. Without a browser:
+`python -m eval.chat_demo "What is the FD rate for 1 year?"`.
+
+The admin dashboard, the benchmark and the load test are optional and described below. With only the snapshot the dashboard's crawl
+page is empty, because crawl history (`data/state.json`) is not in the repository.
+
+**Rebuilding the snapshot ourselves.** The 303 pages came from a browser site audit on 8 Dec (`python -m crawler import-audit
+--audit-dir <folder>`) and from pages a person saved with Ctrl+S on 16 Dec (`python -m crawler import-saved <folder>`). Those raw
+folders (about 480 MB) stay outside the repository; the snapshot is their extracted text. A judge does not need them.
+
 ## Project notes
 
 - Prototype due: **20 Dec 2026, 11:59 PM IST**. Grand Finale tentatively 28 Dec, Jaipur, with live testing.
-- Organiser brief and problem sheet: `../reference/`. Site audit data (3,398 sitemap URLs, 221 FAQ pages): `../site-audit/`
+- Submission checklist, deliverable by deliverable: [docs/SUBMISSION.md](docs/SUBMISSION.md).
+- The organiser brief and the raw site audit lived beside this repository on the team's machine (`../reference/`, `../site-audit/`) and are not in it.
 - Demo: `python -m eval.demo.run_demo` (12 scenes, real models). Screenshots: `node eval/demo/screens.mjs`.
 
 ## Layout
@@ -78,10 +135,10 @@ permission. Full list: [docs/limitations.md](docs/limitations.md).
 | `api/` | B. Answer engine | FastAPI service: /v1/chat, /v1/search, /v1/feedback, /admin/v1/*; retrieval, guards, Numbers Guard |
 | `widget/` | C. Frontend and voice | Web component, script-tag build and npm package, voice input |
 | `admin/` | C. Frontend and voice | Admin dashboard: crawl status, conflict radar, content gaps, feedback queue, scorecard |
-| `eval/` | D. Eval, safety and infra | Benchmark datasets, harness (`make eval`), judge, load tests, results |
-| `infra/` | D. Eval, safety and infra | docker compose for local runs, AWS deployment as code, monitoring |
+| `eval/` | D. Eval, safety and infra | Benchmark datasets, harness (`python -m eval.run`), judge, load tests, results |
 | `docs/` | everyone | Plan, deliverables checklist, architecture, API docs, threat model, reports |
-| `data/` | A | Crawl snapshots and index dumps (not committed) |
+| `data/` | A | Crawl output, extracted pages and the search index (not committed; rebuilt by the quick start) |
+| `snapshot/` | A | The 303 extracted pages we hold, 0.6 MB, so a fresh clone can build the index |
 
 ## Stack
 
@@ -89,26 +146,14 @@ Python 3.11, FastAPI with server-sent events, LanceDB (vector and keyword search
 embeddings, GLM-5.3-Flash for routing and answers and DeepSeek-V4-Pro for comparisons (both open-weight, hosted on Nebius Token Factory),
 a provider adapter for Amazon Bedrock in the finale, a Lit web component and a React admin. Details: [docs/architecture.md](docs/architecture.md).
 
-No AU infrastructure is provided in Round 3 by default. Finalists get an AWS sandbox (USD 100 budget, ap-south-1 only, SSO credentials, decommissioned 31 Dec); see `../reference/AWS_sandbox_user_guide.pdf`. On AWS: App Runner or ECS Fargate, S3, DynamoDB on-demand, Bedrock on-demand. Avoid NAT gateways, OpenSearch Serverless and EKS.
+No AU infrastructure is provided in Round 3 by default. Finalists get an AWS sandbox (USD 100 budget, ap-south-1 only, SSO credentials, decommissioned 31 Dec); see the organiser's AWS sandbox guide. There is no container image or deployment code yet: the AWS design is a written plan in [docs/operations.md](docs/operations.md). On AWS: App Runner or ECS Fargate, S3, DynamoDB on-demand, Bedrock on-demand. Avoid NAT gateways, OpenSearch Serverless and EKS.
 
-## Getting started (Windows, from E:\AU\au-saathi)
+## Models and crawling (beyond the quick start)
 
-```
-py -3.11 -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python -m pytest crawler/tests -q          # offline tests, no network needed
-```
+`python -m api.llm_check --list` lists the models your key can use. To try others, change `LLM_MODEL_SMALL` and `LLM_MODEL_LARGE`
+in `.env`, then run `python -m api.llm_check` for a test answer. Changing `EMBED_MODEL` needs an index rebuild.
 
-Model key: open `.env`, paste your Nebius key after `NEBIUS_API_KEY=`, then:
-
-```
-python -m api.llm_check --list             # lists the models your key can use
-```
-
-Pick a small and a large model from that list, put them in `LLM_MODEL_SMALL` and `LLM_MODEL_LARGE`, then run `python -m api.llm_check` for a test answer.
-
-Crawl (about 1 hour at 1 request per second):
+Crawl (about 1 hour at 1 request per second; only once AU allows it, see below):
 
 ```
 python -m crawler crawl --limit 20         # trial run first
@@ -117,16 +162,16 @@ python -m crawler status                   # last run summary
 python -m crawler crawl --skip-fresh-hours 12   # resume after an interruption
 ```
 
-The live site currently answers the crawler with a Cloudflare check (HTTP 403, seen 14 Dec). Until AU allows the crawler, load the pages saved on 8 Dec:
+The live site currently answers the crawler with a Cloudflare check (HTTP 403, seen 14 Dec). Until AU allows the crawler, the index
+is built from saved pages: the snapshot in the quick start, or, on the team's machine, the raw saves:
 
 ```
-python -m crawler import-audit             # offline, reads ../site-audit
+python -m crawler import-audit             # offline, reads ../site-audit (not in this repository)
 python -m crawler import-saved ../site-audit/manual   # offline: pages a person saved from a browser (Ctrl+S)
 ```
 
-Those documents carry `source: audit-snapshot-2026-12-08`. The other sitemap URLs are listed in `state.json` as `known_not_fetched`.
-
-Output lands in `data/` (raw pages, extracted documents, per-run manifests, `state.json`).
+Those documents carry `source: audit-snapshot-2026-12-08` or `manual-save-2026-12-16`. The other sitemap URLs are listed in
+`state.json` as `known_not_fetched`. Output lands in `data/` (raw pages, extracted documents, per-run manifests, `state.json`).
 
 ## Rules
 
@@ -229,3 +274,4 @@ traffic stays out of the dashboard. 20 visitors for 2 minutes cost about USD 0.0
 | [operations.md](docs/operations.md) | Monitoring, logging, cost, scaling, AWS high availability and recovery |
 | [third-party.md](docs/third-party.md) | Models, services and packages, with licences |
 | [limitations.md](docs/limitations.md) | What it does not do yet, and what the figures do not prove |
+| [SUBMISSION.md](docs/SUBMISSION.md) | The 15 required deliverables, where each one is, and the gaps |
