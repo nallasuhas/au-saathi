@@ -137,6 +137,10 @@ BUSY = {
     "en": "I'm helping many people right now. Please try again in a moment, or contact AU:",
     "hinglish": "Abhi bahut log sawaal pooch rahe hain. Kripya thodi der baad phir try karein, ya AU se sampark karein:",
     "hi": "अभी बहुत लोग सवाल पूछ रहे हैं। कृपया थोड़ी देर बाद फिर कोशिश करें, या AU से संपर्क करें:"}
+DAY_LIMIT = {
+    "en": "I can only show links for the rest of today. For anything urgent, contact AU:",
+    "hinglish": "Aaj ke liye main sirf links dikha sakta hoon. Zaroori kaam ke liye AU se sampark karein:",
+    "hi": "आज के लिए मैं केवल लिंक दिखा सकता हूँ। ज़रूरी काम के लिए AU से संपर्क करें:"}
 
 _RULES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {  # opening, steps, helplines
     "lost_debit_card": ("lost", ("debit",), ("banking",)),

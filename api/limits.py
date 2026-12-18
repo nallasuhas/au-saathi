@@ -1,10 +1,16 @@
 """What protects the API and the model provider under pressure. All counts live in this process only."""
 from __future__ import annotations
 
+import json
 import logging
+import os
 import threading
 import time
 from collections import deque
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from starlette.responses import JSONResponse
 
 log = logging.getLogger("api")
 
@@ -100,3 +106,84 @@ class Breakers:
 
 class Paused(RuntimeError):
     """Every model that could answer has an open breaker."""
+
+
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+class DailySpend:
+    """Model cost of the live API since midnight in India, kept in a small file so a restart does not reset it.
+
+    Answers already being written when the limit is reached still finish, so the day can end slightly above it.
+    """
+
+    def __init__(self, limit: float, path: Path) -> None:
+        self.limit, self._path = limit, path
+        self._lock = threading.Lock()
+        self._day, self._usd = self._today(), 0.0
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            if saved["day"] == self._day:
+                self._usd = float(saved["usd"])
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError, KeyError, TypeError):
+            log.warning("Could not read %s: counting today's spend from zero", path.name)
+
+    @staticmethod
+    def _today() -> str:
+        return datetime.now(_IST).date().isoformat()
+
+    def _roll(self) -> None:
+        if self._day != self._today():
+            self._day, self._usd = self._today(), 0.0
+
+    def add(self, usd: float) -> None:
+        with self._lock:
+            self._roll()
+            before, self._usd = self._usd, self._usd + usd
+            if before < self.limit <= self._usd:
+                log.warning("Daily spend limit of USD %.2f reached: links only until midnight", self.limit)
+            try:
+                self._path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = self._path.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"day": self._day, "usd": round(self._usd, 6)}), encoding="utf-8")
+                os.replace(tmp, self._path)
+            except OSError:
+                log.warning("Could not save today's spend")
+
+    @property
+    def today(self) -> float:
+        with self._lock:
+            self._roll()
+            return self._usd
+
+    @property
+    def reached(self) -> bool:
+        return self.today >= self.limit
+
+
+class BodyLimit:
+    """Refuses request bodies over `limit` bytes with HTTP 413, whether or not the length is declared."""
+
+    def __init__(self, app, limit: int = 16 * 1024) -> None:
+        self.app, self.limit = app, limit
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
+            return await self.app(scope, receive, send)
+        declared = dict(scope["headers"]).get(b"content-length", b"0")
+        size, seen = (int(declared) if declared.isdigit() else 0), []
+        more = size <= self.limit
+        while more:
+            message = await receive()
+            seen.append(message)
+            size = size if message["type"] != "http.request" else max(size, sum(len(m.get("body", b"")) for m in seen))
+            more = message.get("more_body", False) and size <= self.limit
+        if size > self.limit:
+            return await JSONResponse({"detail": {"code": "too_large"}}, 413)(scope, receive, send)
+
+        async def replay():
+            return seen.pop(0) if seen else await receive()
+
+        await self.app(scope, replay, send)

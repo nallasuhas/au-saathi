@@ -10,4 +10,4 @@ if [ ! -f data/index/CURRENT ]; then
   echo "No search index: building it (about 2 minutes, uses the embedding model in EMBED_MODEL)"
   python -m indexer build --model "${EMBED_MODEL:-Qwen/Qwen3-Embedding-8B}"
 fi
-exec python -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --proxy-headers
+exec python -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --proxy-headers --timeout-graceful-shutdown 25

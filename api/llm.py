@@ -81,6 +81,7 @@ def log_usage(usage: Usage) -> None:
 
 class LLM:
     def __init__(self, provider: str | None = None):
+        self.on_spend: Callable[[float], None] | None = None  # the live API counts its daily cost here
         self.provider = (provider or os.environ.get("LLM_PROVIDER") or "nebius").lower()
         self.model_small = os.environ.get("LLM_MODEL_SMALL", "")
         self.model_large = os.environ.get("LLM_MODEL_LARGE", "") or self.model_small
@@ -99,6 +100,11 @@ class LLM:
             self._client = boto3.client("bedrock-runtime", region_name=os.environ.get("AWS_REGION", "ap-south-1"))
         else:
             raise ValueError(f"Unknown LLM_PROVIDER {self.provider}")
+
+    def _log(self, usage: Usage) -> None:
+        log_usage(usage)
+        if self.on_spend:
+            self.on_spend(cost_usd(usage))
 
     def model(self, large: bool = False) -> str:
         m = self.model_large if large else self.model_small
@@ -134,7 +140,7 @@ class LLM:
             text = "".join(c.get("text", "") for c in resp["output"]["message"]["content"])
             u = resp.get("usage", {})
             usage = Usage(model, u.get("inputTokens", 0), u.get("outputTokens", 0), int((time.monotonic() - start) * 1000))
-            log_usage(usage)
+            self._log(usage)
             return text, usage
         kwargs = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
         if extra := fast_reply_options(model):
@@ -146,7 +152,7 @@ class LLM:
         u = resp.usage
         usage = Usage(model, getattr(u, "prompt_tokens", 0) or 0, getattr(u, "completion_tokens", 0) or 0,
                       int((time.monotonic() - start) * 1000))
-        log_usage(usage)
+        self._log(usage)
         return text, usage
 
     def stream(self, messages: list[dict], large: bool = False, max_tokens: int = 700,
@@ -160,7 +166,7 @@ class LLM:
 
         def finish() -> None:
             usage = Usage(model, *tokens, int((time.monotonic() - start) * 1000), first)
-            log_usage(usage)
+            self._log(usage)
             if on_usage:
                 on_usage(usage)
 
@@ -180,18 +186,26 @@ class LLM:
                     yield delta
             finish()
             return
-        for chunk in self._client.chat.completions.create(
-                model=model, messages=messages, max_tokens=max_tokens, temperature=temperature, stream=True,
-                stream_options={"include_usage": True}, extra_body=fast_reply_options(model) or None):
-            if chunk.usage:
-                tokens = (chunk.usage.prompt_tokens or 0, chunk.usage.completion_tokens or 0)
-            if chunk.choices and chunk.choices[0].delta.content:
-                first = first or int((time.monotonic() - start) * 1000)
-                yield chunk.choices[0].delta.content
+        chunks = self._client.chat.completions.create(
+            model=model, messages=messages, max_tokens=max_tokens, temperature=temperature, stream=True,
+            stream_options={"include_usage": True}, extra_body=fast_reply_options(model) or None)
+        done = False
+        try:
+            for chunk in chunks:
+                if chunk.usage:
+                    tokens = (chunk.usage.prompt_tokens or 0, chunk.usage.completion_tokens or 0)
+                if chunk.choices and chunk.choices[0].delta.content:
+                    first = first or int((time.monotonic() - start) * 1000)
+                    yield chunk.choices[0].delta.content
+            done = True
+        finally:
+            if not done and self.on_spend:
+                # A slower copy that was stopped reports no tokens but its prompt is still billed: about 4 characters a token.
+                self.on_spend(cost_usd(Usage(model, sum(len(m["content"]) for m in messages) // 4, 0, 0)))
         finish()
 
     def embed(self, texts: list[str], model: str, timeout: float = 30) -> list[list[float]]:
         start = time.monotonic()
         resp = self._client.with_options(timeout=timeout, max_retries=1 if timeout > 10 else 0).embeddings.create(model=model, input=texts)
-        log_usage(Usage(model, resp.usage.prompt_tokens, 0, int((time.monotonic() - start) * 1000)))
+        self._log(Usage(model, resp.usage.prompt_tokens, 0, int((time.monotonic() - start) * 1000)))
         return [d.embedding for d in resp.data]

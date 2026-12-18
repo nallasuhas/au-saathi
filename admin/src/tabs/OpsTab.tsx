@@ -8,13 +8,14 @@ interface Ops extends Timing {
   by_route: (Timing & { route: string; cost: number })[]; bucket: "hour" | "day"; over_time: { at: string; requests: number }[];
 }
 
-interface Live { breakers: Record<string, string>; answers_now: number; answers_limit: number | null }
+interface Live { breakers: Record<string, string>; answers_now: number; answers_limit: number | null; spend_today: number | null; spend_limit: number | null }
 const STATE: Record<string, string> = { closed: "Working", open: "Paused after repeated failures", trial: "Being tried again" };
 
 const ROUTE: Record<string, string> = {
   info: "Answered from pages", secure: "Needs login", not_found: "No answer found", ambiguous: "Asked for details", advice: "Investment advice declined",
   out_of_scope: "Off topic", blocked: "Attack refused", fraud: "Fraud help", otp_shared: "Shared a secret code", failed_transaction: "Failed payment help",
   complaint: "Complaint", lost_debit_card: "Lost debit card", lost_credit_card: "Lost credit card", lost_card: "Lost card",
+  day_limit: "Daily spend limit: links only",
   busy: "Busy: links and helplines only",
   lost_card_and_phone: "Lost card and phone", lost_phone: "Lost phone",
 };
@@ -48,6 +49,8 @@ export function OpsTab(props: TabProps) {
       </div>
       {live && <Section title="Right now" note="Updates every 10 seconds. A paused service is skipped for a minute, then tried once.">
         <p>Answers being written: {count(live.answers_now)}{live.answers_limit ? ` of ${count(live.answers_limit)} at most` : ""}</p>
+        {live.spend_limit !== null && live.spend_today !== null && <p>Model cost today: {usd(live.spend_today)} of {usd(live.spend_limit)}
+          {live.spend_today >= live.spend_limit ? ". Limit reached: visitors get links only until midnight." : ""}</p>}
         {Object.keys(live.breakers).length > 0 && <Table label="Services" head={["Service", "State"]}
           rows={Object.entries(live.breakers).map(([name, state]) => [name, STATE[state] ?? state])} />}
       </Section>}

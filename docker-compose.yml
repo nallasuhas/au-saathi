@@ -14,6 +14,7 @@ services:
     volumes:
       - saathi-data:/app/data # pages, index, logs, feedback
     restart: unless-stopped
+    stop_grace_period: 30s    # answers being written get 25 s to finish
 
   widget:
     build:

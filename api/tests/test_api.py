@@ -1072,3 +1072,63 @@ def test_failing_embeddings_are_skipped_after_three_failures():
     for _ in range(5):
         assert a.retrieve(["annual fee"], 3)[0]
     assert len(s.asked) == 3
+
+
+# ---------- daily spend and request size ----------
+
+
+def test_at_the_daily_spend_limit_no_model_is_called(tmp_path):
+    from api.limits import DailySpend
+
+    spend = DailySpend(1.0, tmp_path / "spend.json")
+    llm, searcher = FakeLLM(answer="It is INR 349 [1]."), FakeSearcher(PAGES)
+    a = Assistant(searcher, llm, spend=spend)
+    spend.add(0.99)
+    assert run(a, "annual fee")[1]["done"]["route"] == "info"
+    spend.add(0.02)
+    llm.prompts.clear(), searcher.asked.clear()
+    text, events = run(a, "annual fee", "s2")
+    assert events["done"]["route"] == "day_limit" and llm.prompts == [] and "/p1" in text and "1800 1200 1200" in text
+    assert a.retrieve(["annual fee"], 3)[0] and searcher.asked == []  # the search endpoint stops paying too
+    assert run(a, "I lost my debit card", "s3")[1]["done"]["route"] == "lost_debit_card"
+
+
+def test_spend_survives_a_restart_and_starts_again_the_next_day(tmp_path, monkeypatch):
+    from api.limits import DailySpend
+
+    path = tmp_path / "spend.json"
+    DailySpend(1.0, path).add(0.4)
+    again = DailySpend(1.0, path)
+    assert again.today == pytest.approx(0.4)
+    again.add(0.7)
+    assert again.reached
+    monkeypatch.setattr(DailySpend, "_today", staticmethod(lambda: "2999-01-01"))
+    assert not again.reached and DailySpend(1.0, path).today == 0
+    path.write_text("{half", encoding="utf-8")
+    assert DailySpend(1.0, path).today == 0
+
+
+def test_stopped_copies_are_counted_by_their_prompt():
+    from types import SimpleNamespace as N
+
+    from api.llm import LLM
+
+    llm = LLM.__new__(LLM)
+    llm.provider, llm.model_small, seen = "nebius", "zai-org/GLM-5.3-Flash", []
+    llm.on_spend = seen.append
+    piece = N(usage=None, choices=[N(delta=N(content="hi"))])
+    llm._client = N(chat=N(completions=N(create=lambda **_: iter([piece, piece]))))
+    stream = llm.stream([{"role": "user", "content": "x" * 4000}])
+    next(stream)
+    stream.close()
+    assert seen == [pytest.approx(1000 * 0.15 / 1e6)]
+
+
+def test_oversized_requests_are_refused(client):
+    auth = sign_in(client)
+    big = b'{"message": "' + b"x" * 20_000 + b'"}'
+    r = client.post("/v1/chat", content=big, headers=auth)
+    assert r.status_code == 413 and r.headers["access-control-allow-origin"] == ORIGIN
+    assert client.post("/v1/chat", content=iter([big[:9000], big[9000:]]), headers=auth).status_code == 413  # no length given
+    hindi = client.post("/v1/chat", json={"message": "क" * 1000}, headers=auth)
+    assert hindi.status_code == 200

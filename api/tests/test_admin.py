@@ -191,6 +191,7 @@ def test_live_shows_breakers_and_answer_slots(client):
         breakers["glm"].record(False)
     app.state.assistant = SimpleNamespace(breakers=breakers, slots=Slots(8))
     try:
-        assert get(client, "live") == {"breakers": {"glm": "open"}, "answers_now": 0, "answers_limit": 8}
+        assert get(client, "live") == {"breakers": {"glm": "open"}, "answers_now": 0, "answers_limit": 8,
+                                       "spend_today": None, "spend_limit": None}
     finally:
         del app.state.assistant

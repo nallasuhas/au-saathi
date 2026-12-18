@@ -20,7 +20,7 @@ from crawler.config import PROJECT_ROOT
 from . import admin, fake
 from .chat import Assistant
 from .guard import check
-from .limits import Slots
+from .limits import BodyLimit, DailySpend, Slots
 from .llm import LLM
 from .session import TOKEN_SECONDS, RateLimit, Tokens, allowed_origins, site_keys
 
@@ -39,12 +39,18 @@ async def lifespan(app: FastAPI):
         app.state.assistant = Assistant(searcher, fake.FakeLLM(), log_dir=PROJECT_ROOT / "data" / "logs" / "load", slots=slots)
     else:
         log_dir = os.environ.get("SAATHI_LOG_DIR")  # keeps test traffic out of the dashboard's figures
-        app.state.assistant = Assistant(Searcher(), LLM(), log_dir=PROJECT_ROOT / log_dir if log_dir else None,
-                                         slots=slots)
+        spend = DailySpend(float(os.environ.get("DAILY_SPEND_LIMIT_USD") or 3), PROJECT_ROOT / "data" / "live_spend.json")
+        searcher, llm = Searcher(), LLM()
+        for client in (llm, getattr(searcher.embedder, "_llm", None)):
+            if client:
+                client.on_spend = spend.add
+        app.state.assistant = Assistant(searcher, llm, log_dir=PROJECT_ROOT / log_dir if log_dir else None,
+                                         slots=slots, spend=spend)
     yield
 
 
 app = FastAPI(title="AU Saathi", version="0.2", lifespan=lifespan)
+app.add_middleware(BodyLimit)  # inside CORS, so the widget can read the refusal
 app.add_middleware(
     CORSMiddleware, allow_origins=allowed_origins(), allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Authorization"], expose_headers=["Retry-After"])

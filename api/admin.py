@@ -334,9 +334,10 @@ def timings(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def live(request: Request) -> dict[str, Any]:
     """What this API process is doing right now."""
     a = getattr(request.app.state, "assistant", None)
-    slots = getattr(a, "slots", None)
+    slots, spend = getattr(a, "slots", None), getattr(a, "spend", None)
     return {"breakers": a.breakers.states() if a else {},
-            "answers_now": slots.used if slots else 0, "answers_limit": slots.limit if slots else None}
+            "answers_now": slots.used if slots else 0, "answers_limit": slots.limit if slots else None,
+            "spend_today": spend.today if spend else None, "spend_limit": spend.limit if spend else None}
 
 
 @router.get("/ops")

@@ -22,7 +22,7 @@ from crawler.config import PROJECT_ROOT
 from . import replies, router
 from .guard import check
 from .hedge import first_result, first_stream
-from .limits import Breakers, Paused, Slots
+from .limits import Breakers, DailySpend, Paused, Slots
 from .llm import Usage, cost_usd
 from .script import INSIST, in_script
 from .numbers_guard import CITATION, Sentences, cited, lend_citations, recite, supported
@@ -118,9 +118,11 @@ def iter_late(make) -> Iterator[str]:
 
 
 class Assistant:
-    def __init__(self, searcher: Any, llm: Any, log_dir: Path | None = None, slots: Slots | None = None):
+    def __init__(self, searcher: Any, llm: Any, log_dir: Path | None = None, slots: Slots | None = None,
+                 spend: DailySpend | None = None):
         self.searcher, self.llm, self.log_dir = searcher, llm, log_dir or LOG_DIR
         self.slots = slots  # only the live API has a limit; benchmarks set their own pace
+        self.spend = spend
         self.breakers = Breakers()  # one per model, and one for the embedding service
         self.trace: Callable[[list[dict]], None] | None = None  # the benchmark looks at the passages here
         self.fixed = replies.FixedReplies(searcher)
@@ -139,7 +141,7 @@ class Assistant:
 
         breaker, asked = self.breakers["embeddings"], False
         try:
-            if not breaker.allow():
+            if (self.spend and self.spend.reached) or not breaker.allow():
                 raise Paused
             asked = True
             vectors = self.searcher.embedder.queries(queries)
@@ -231,13 +233,14 @@ class Assistant:
                     text, sources = self.fixed.for_rule(route, lang)
                     cites = [citation(n, s) for n, s in enumerate(sources, 1)]
                     yield delta(text)
-            elif self.slots and not self.slots.take():
-                route = "busy"
-                log.warning("Busy: all %d answer slots are in use", self.slots.limit)
+            elif (over := bool(self.spend and self.spend.reached)) or (self.slots and not self.slots.take()):
+                route = "day_limit" if over else "busy"
+                if not over:
+                    log.warning("Busy: all %d answer slots are in use", self.slots.limit)
                 yield "meta", {"route": route, "lang": lang}
                 for text in warning:
                     yield delta(text)
-                yield delta(self._without_model(replies.BUSY[lang], question, lang))
+                yield delta(self._without_model((replies.DAY_LIMIT if over else replies.BUSY)[lang], question, lang))
             else:
                 if self.slots:
                     held.append(self.slots)
