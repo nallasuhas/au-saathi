@@ -5,8 +5,8 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 
-COPY requirements-api.txt .
-RUN pip install -r requirements-api.txt
+COPY requirements-api.txt constraints.txt ./
+RUN pip install -r requirements-api.txt -c constraints.txt
 
 COPY api/ api/
 COPY crawler/ crawler/

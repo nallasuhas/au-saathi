@@ -91,7 +91,7 @@ AU's site blocks automated crawling, so the repository carries the 303 pages we 
 | --- | --- |
 | `py -3.11 -m venv .venv` | `python3.11 -m venv .venv` |
 | `.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
-| `pip install -r requirements.txt` | `pip install -r requirements.txt` |
+| `pip install -r requirements.txt -c constraints.txt` | `pip install -r requirements.txt -c constraints.txt` |
 | `python -m pytest -q` | `python -m pytest -q` |
 
 `pytest` runs all 219 Python tests offline (no key, no network) in about 20 seconds.
