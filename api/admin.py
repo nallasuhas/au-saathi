@@ -330,6 +330,15 @@ def timings(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "errors": sum(r["route"].startswith("error") for r in rows)}
 
 
+@router.get("/live")
+def live(request: Request) -> dict[str, Any]:
+    """What this API process is doing right now."""
+    a = getattr(request.app.state, "assistant", None)
+    slots = getattr(a, "slots", None)
+    return {"breakers": a.breakers.states() if a else {},
+            "answers_now": slots.used if slots else 0, "answers_limit": slots.limit if slots else None}
+
+
 @router.get("/ops")
 def ops(days: int = 7) -> dict[str, Any]:
     since = datetime.now(timezone.utc) - timedelta(days=min(max(days, 1), 90))

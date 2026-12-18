@@ -986,3 +986,89 @@ def test_the_slot_is_given_back_when_the_visitor_leaves_or_models_fail(quick_wai
     a.llm = StallingLLM(backup_answer=None)
     list(a.chat("s2", "annual fee"))
     assert a.slots.used == 0
+
+
+# ---------- circuit breaker ----------
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    from api import limits
+
+    now = [1000.0]
+    monkeypatch.setattr(limits.time, "monotonic", lambda: now[0])
+    return now
+
+
+def test_breaker_opens_after_three_failures_and_lets_one_trial_through(clock):
+    from api.limits import Breaker
+
+    b = Breaker("glm")
+    b.record(False), b.record(True), b.record(False)
+    assert b.allow()
+    b.record(False)
+    assert b.state == "open" and not b.allow()
+    clock[0] += 61
+    assert b.allow() and not b.allow()  # only one trial at a time
+    b.record(False)
+    assert b.state == "open"
+    clock[0] += 61
+    assert b.allow()
+    b.record(True)
+    assert b.state == "closed" and b.allow()
+
+
+def test_breaker_ignores_old_and_rare_failures_and_a_lost_trial_expires(clock):
+    from api.limits import Breaker
+
+    b = Breaker("glm")
+    for ok in (False, True, True, False, True, True, True, False, True):  # under half of recent calls
+        b.record(ok)
+    assert b.state == "closed"
+    b = Breaker("glm")
+    for _ in range(4):
+        b.record(False)
+        clock[0] += 31
+    assert b.state == "closed"  # never 3 within a minute
+    for _ in range(3):
+        b.record(False)
+    clock[0] += 61
+    assert b.allow()
+    clock[0] += 31
+    assert b.allow()
+
+
+def test_in_an_outage_the_breaker_sends_visitors_straight_to_the_backup(monkeypatch):
+    from api import hedge
+
+    monkeypatch.setattr(chat_module, "_ANSWER_WAITS", (0.2, 0.2, 0.2))
+    monkeypatch.setattr(hedge, "FALLBACK_WAIT", 1.0)
+    llm = StallingLLM(backup_answer="The annual fee is INR 349 [1].")
+    a = Assistant(FakeSearcher([FEE]), llm)
+    a._route = lambda text, history, usage: router.fallback(text, history)  # look at the answer model alone
+    first = []
+    for n in range(4):
+        _, events = run(a, "annual fee?", f"s{n}")
+        assert events["done"]["fallback_used"]
+        first.append(events["done"]["first_words_ms"])
+    assert min(first[:3]) > 550 and first[3] < 300  # no more waiting for the stalled model
+    assert a.breakers.states()["small"] == "open" and llm.models[-1] == "backup"
+
+
+def test_when_both_breakers_are_open_links_come_at_once():
+    llm = StallingLLM(backup_answer=None)
+    a = Assistant(FakeSearcher(PAGES), llm)
+    for name in ("small", "backup"):
+        for _ in range(3):
+            a.breakers[name].record(False)
+    text, events = run(a, "annual fee")
+    assert events["done"]["route"] == "error:Paused" and llm.models == [] and llm.prompts == []
+    assert "/p1" in text and events["done"]["total_ms"] < 500
+
+
+def test_failing_embeddings_are_skipped_after_three_failures():
+    s = FakeSearcher([FEE], broken=True)
+    a = Assistant(s, FakeLLM())
+    for _ in range(5):
+        assert a.retrieve(["annual fee"], 3)[0]
+    assert len(s.asked) == 3

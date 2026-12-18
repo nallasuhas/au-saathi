@@ -22,7 +22,7 @@ from crawler.config import PROJECT_ROOT
 from . import replies, router
 from .guard import check
 from .hedge import first_result, first_stream
-from .limits import Slots
+from .limits import Breakers, Paused, Slots
 from .llm import Usage, cost_usd
 from .script import INSIST, in_script
 from .numbers_guard import CITATION, Sentences, cited, lend_citations, recite, supported
@@ -45,6 +45,7 @@ CLEARLY_COVERED = 0.65
 # Seconds to wait for a model before asking it again.
 _ROUTER_WAITS = (1.5, 1.5, 2.0)
 _ANSWER_WAITS = (1.5, 1.5, 5.0)
+_TRIAL_WAITS = (3.0,)  # for a model that was failing a minute ago
 MAX_SESSIONS, MAX_TURNS = 500, 6
 
 _STYLE = {
@@ -120,6 +121,7 @@ class Assistant:
     def __init__(self, searcher: Any, llm: Any, log_dir: Path | None = None, slots: Slots | None = None):
         self.searcher, self.llm, self.log_dir = searcher, llm, log_dir or LOG_DIR
         self.slots = slots  # only the live API has a limit; benchmarks set their own pace
+        self.breakers = Breakers()  # one per model, and one for the embedding service
         self.trace: Callable[[list[dict]], None] | None = None  # the benchmark looks at the passages here
         self.fixed = replies.FixedReplies(searcher)
         self.sessions = Sessions()
@@ -135,11 +137,19 @@ class Assistant:
         """
         from indexer.index import public
 
+        breaker, asked = self.breakers["embeddings"], False
         try:
+            if not breaker.allow():
+                raise Paused
+            asked = True
             vectors = self.searcher.embedder.queries(queries)
+            breaker.record(True)
+            asked = False
             lists = [[public(h) for h in self.searcher.vector_hits(v, limit)] for v in vectors]
             best = max((hits[0]["score"] for hits in lists if hits), default=0.0)
         except Exception as exc:
+            if asked:
+                breaker.record(False)
             log.warning("Embedding search failed, using keywords: %s", type(exc).__name__)
             vectors = [None] * len(queries)
             lists = [[public(h) for h in self.searcher.keyword_hits(q, limit)] for q in queries]
@@ -156,8 +166,14 @@ class Assistant:
         try:
             for reminder in ("", router.IN_ENGLISH):
                 prompt = router.messages(text + reminder, history)
-                reply, used = first_result(
-                    self._pool, lambda: self.llm.complete(prompt, max_tokens=500, temperature=0), _ROUTER_WAITS)
+                name, which = self._pick(False)
+                try:
+                    reply, used = first_result(
+                        self._pool, lambda: self.llm.complete(prompt, max_tokens=500, temperature=0, **which), _ROUTER_WAITS)
+                except Exception:
+                    self.breakers[name].record(False)
+                    raise
+                self.breakers[name].record(True)
                 usage.append(used)
                 decision = router.parse(reply, text)
                 if router.in_english(decision):  # Hindi words written in Hindi letters find few of AU's English pages
@@ -367,13 +383,35 @@ class Assistant:
                 {"role": "system", "content": ANSWER_PROMPT.format(style=_STYLE[lang])},
                 {"role": "user", "content": f"<passages>\n{context}\n</passages>\n<question>\n{question}\n</question>\n{reminder}"}]
             backup = self._fallback_model(large)
+
+            def usual() -> Iterator[str]:
+                return self.llm.stream(messages, large=large, max_tokens=900, temperature=0, on_usage=usage.append)
+
+            def other() -> Iterator[str]:
+                return self.llm.stream(messages, large=large, max_tokens=900, temperature=0, model=backup,
+                                       on_usage=lambda u: usage.append(replace(u, fallback=True)))
+
+            name, which = self._pick(large)
+            if which:  # the usual model is paused
+                return first_stream(self._pool, other, _ANSWER_WAITS,
+                                    outcome=lambda _, ok: self.breakers[name].record(ok))
+            trial = self.breakers[name].state == "trial"
             return first_stream(
-                self._pool, lambda: self.llm.stream(messages, large=large, max_tokens=900, temperature=0, on_usage=usage.append),
-                _ANSWER_WAITS,
-                fallback=(lambda: self.llm.stream(messages, large=large, max_tokens=900, temperature=0, model=backup,
-                                                  on_usage=lambda u: usage.append(replace(u, fallback=True)))) if backup else None)
+                self._pool, usual, _TRIAL_WAITS if trial else _ANSWER_WAITS,
+                fallback=other if backup and self.breakers[backup].ready() else None,
+                outcome=lambda second, ok: self.breakers[backup if second else name].record(ok))
 
         return in_script(ask(_STYLE[lang]), lang, lambda: ask(INSIST[lang]))
+
+    def _pick(self, large: bool) -> tuple[str, dict[str, str]]:
+        """The model to call now and the argument that selects it (none for the usual one). Raises Paused when both fail."""
+        name = getattr(self.llm, "model", lambda large: "large" if large else "small")(large)
+        if self.breakers[name].allow():
+            return name, {}
+        backup = self._fallback_model(large)
+        if backup and self.breakers[backup].allow():
+            return backup, {"model": backup}
+        raise Paused("the answer models are failing")
 
     def _fallback_model(self, large: bool) -> str | None:
         pick = getattr(self.llm, "fallback_for", None)

@@ -55,15 +55,18 @@ def first_result(pool: futures.Executor, call: Callable[[], Any], waits: tuple[f
 
 def first_stream(pool: futures.Executor, make: Callable[[], Iterator[str]], waits: tuple[float, ...],
                  stall: float = 8.0, fallback: Callable[[], Iterator[str]] | None = None,
-                 fallback_wait: float | None = None) -> Iterator[str]:
+                 fallback_wait: float | None = None,
+                 outcome: Callable[[bool, bool], None] = lambda backup, ok: None) -> Iterator[str]:
     """Stream from whichever attempt speaks first. The others are stopped.
 
     When every attempt of `make` has failed or stayed silent through `waits`, `fallback` (another model) gets one try,
     and the attempts already running may still answer meanwhile. Nothing is passed on before an attempt speaks,
-    so the fallback never continues someone else's half-written answer."""
+    so the fallback never continues someone else's half-written answer.
+    `outcome(backup, ok)` hears once whether `make` spoke in time, and once about the fallback if it was needed."""
     out: queue.SimpleQueue = queue.SimpleQueue()
     budget = EXTRA
     stops: list[threading.Event] = []
+    backups: set[int] = set()
 
     def attempt(n: int, stop: threading.Event, extra: bool, start: Callable[[], Iterator[str]]) -> None:
         stream = None
@@ -92,6 +95,9 @@ def first_stream(pool: futures.Executor, make: Callable[[], Iterator[str]], wait
         for n, (start, wait) in enumerate(plan):
             backup = fallback is not None and n == len(waits)
             extra = n > 0 and running > 0 and not backup  # the fallback always gets its one try
+            if backup:
+                outcome(False, False)
+                backups.add(len(stops))
             if not extra or budget.take():
                 stops.append(threading.Event())
                 pool.submit(attempt, len(stops) - 1, stops[-1], extra, start)
@@ -107,6 +113,8 @@ def first_stream(pool: futures.Executor, make: Callable[[], Iterator[str]], wait
             for i, stop in enumerate(stops):
                 if i != winner:
                     stop.set()
+            if winner in backups or not backups:
+                outcome(bool(backups), True)
             while piece is not _END:
                 if isinstance(piece, Exception):
                     raise piece
@@ -115,6 +123,7 @@ def first_stream(pool: futures.Executor, make: Callable[[], Iterator[str]], wait
                 while source != winner:
                     source, piece = out.get(timeout=stall)
             return
+        outcome(bool(backups), False)
         raise error or TimeoutError("model is too slow")
     except queue.Empty:
         raise TimeoutError("model stopped in the middle of an answer") from None

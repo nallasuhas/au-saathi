@@ -8,6 +8,9 @@ interface Ops extends Timing {
   by_route: (Timing & { route: string; cost: number })[]; bucket: "hour" | "day"; over_time: { at: string; requests: number }[];
 }
 
+interface Live { breakers: Record<string, string>; answers_now: number; answers_limit: number | null }
+const STATE: Record<string, string> = { closed: "Working", open: "Paused after repeated failures", trial: "Being tried again" };
+
 const ROUTE: Record<string, string> = {
   info: "Answered from pages", secure: "Needs login", not_found: "No answer found", ambiguous: "Asked for details", advice: "Investment advice declined",
   out_of_scope: "Off topic", blocked: "Attack refused", fraud: "Fraud help", otp_shared: "Shared a secret code", failed_transaction: "Failed payment help",
@@ -24,6 +27,7 @@ const label = (at: string, bucket: Ops["bucket"]) =>
 export function OpsTab(props: TabProps) {
   const [days, setDays] = useState(7);
   const { data, error, load } = useData<Ops>(`ops?days=${days}`, props);
+  const live = useData<Live>("live", props, () => 10_000).data;
   if (!data) return <Loading error={error} retry={load} />;
   const most = Math.max(1, ...data.over_time.map((o) => o.requests));
   return (
@@ -42,6 +46,11 @@ export function OpsTab(props: TabProps) {
         <Stat label="Tokens per answer" value={data.requests ? count(Math.round((data.tokens_in + data.tokens_out) / data.requests)) : "–"}
           note={`${count(data.tokens_in)} in, ${count(data.tokens_out)} out`} />
       </div>
+      {live && <Section title="Right now" note="Updates every 10 seconds. A paused service is skipped for a minute, then tried once.">
+        <p>Answers being written: {count(live.answers_now)}{live.answers_limit ? ` of ${count(live.answers_limit)} at most` : ""}</p>
+        {Object.keys(live.breakers).length > 0 && <Table label="Services" head={["Service", "State"]}
+          rows={Object.entries(live.breakers).map(([name, state]) => [name, STATE[state] ?? state])} />}
+      </Section>}
       <Section title={`Questions per ${data.bucket}`}>
         <ul className="hbars">
           {data.over_time.map((o) => (

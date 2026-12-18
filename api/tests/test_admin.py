@@ -179,3 +179,18 @@ def test_ops_figures(client, tmp_path):
     seen = get(client, "ops?days=7")
     assert (seen["requests"], seen["errors"], seen["tokens_in"]) == (3, 1, 30)
     assert seen["first_p50"] == 3000 and seen["first_p95"] == 9000 and seen["cost"] == pytest.approx(0.003)
+
+
+def test_live_shows_breakers_and_answer_slots(client):
+    from types import SimpleNamespace
+
+    from api.limits import Breakers, Slots
+
+    breakers = Breakers()
+    for _ in range(3):
+        breakers["glm"].record(False)
+    app.state.assistant = SimpleNamespace(breakers=breakers, slots=Slots(8))
+    try:
+        assert get(client, "live") == {"breakers": {"glm": "open"}, "answers_now": 0, "answers_limit": 8}
+    finally:
+        del app.state.assistant
