@@ -922,3 +922,23 @@ def test_slow_embeddings_still_give_the_rate_summary():
     a.rate_rows = RATE_ROWS
     text, _ = run(a, "What is the FD rate?")
     assert text.endswith("Which tenure are you looking at, and are you a senior citizen?")
+
+
+# ---------- replies without a model: page links ----------
+
+PAGES = [page(f"https://www.au.bank.in/p{n}", "text", f"Page {n}") for n in (1, 1, 2, 3, 4)]
+
+
+def test_when_both_models_fail_the_customer_gets_up_to_three_page_links(quick_waits):
+    text, events = run(Assistant(FakeSearcher(PAGES), StallingLLM(backup_answer=None)), "annual fee")
+    assert events["done"]["route"].startswith("error:") and "1800 1200 1200" in text
+    assert text.endswith("These AU pages may help:\n- Page 1: https://www.au.bank.in/p1\n"
+                         "- Page 2: https://www.au.bank.in/p2\n- Page 3: https://www.au.bank.in/p3")
+
+
+def test_links_come_from_keyword_search_when_nothing_was_found_yet():
+    a = Assistant(FakeSearcher(PAGES), FakeLLM())
+    assert "https://www.au.bank.in/p3" in a._without_model("Sorry", "annual fee", "en")
+    assert "/p1" not in a._without_model("Sorry", "Which mutual fund should I buy?", "en")  # no pick by accident
+    a.searcher.keyword_hits = None  # broken index
+    assert a._without_model("Sorry", "annual fee", "en").endswith(CONTACT_URL)

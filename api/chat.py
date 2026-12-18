@@ -190,6 +190,7 @@ class Assistant:
         history = self.sessions.history(session_id)
         cites: list[dict] = []
         dropped = 0
+        hits: list[dict] = []
         question = guarded.text
         route = "blocked" if guarded.injection else router.rule(guarded.text)
         warning = [f"{replies.WARNING[lang]}\n\n"] if guarded.warn else []
@@ -278,7 +279,7 @@ class Assistant:
         except Exception as exc:
             log.exception("Chat failed")
             route = f"error:{type(exc).__name__}"
-            yield delta(f"{replies.FAILED[lang]}\n{self.fixed.call_lines(lang)}\n- {replies.CONTACT_URL}")
+            yield delta(self._without_model(replies.FAILED[lang], question, lang, hits))
 
         usage += draft_usage  # a draft that was not used still cost something, if it has finished
         self.sessions.add(session_id, question, "".join(sent))
@@ -290,6 +291,24 @@ class Assistant:
                 "figures_dropped": dropped, "cost_usd": round(sum(map(cost_usd, usage)), 6)}
         self._log(session_id, guarded, question, done, usage, cites)
         yield "done", {**done, "follow_ups": follow_ups(route, lang, guarded.text, cites)}
+
+    def _without_model(self, opening: str, question: str, lang: str, hits: list[dict] | None = None) -> str:
+        """A reply that needs no model: why there is no answer, the helplines, and up to 3 AU pages on the topic.
+
+        The pages are the passages already found, or a keyword search, which runs on this machine.
+        """
+        text = f"{opening}\n{self.fixed.call_lines(lang)}\n- {replies.CONTACT_URL}"
+        if router.wants_advice(question):
+            return text  # a product page would read as a recommendation
+        pages: dict[str, str] = {}
+        try:
+            for h in hits or self.searcher.keyword_hits(question, 20):
+                if h["url"] != replies.CONTACT_URL:
+                    pages.setdefault(h["url"], " ".join(h["title"].split()))
+        except Exception as exc:
+            log.warning("No page links: %s", type(exc).__name__)
+        links = [f"- {title}: {url}" for url, title in list(pages.items())[:3]]
+        return "\n".join([text, replies.PAGES_MAY_HELP[lang], *links]) if links else text
 
     def _focus(self, hits: list[dict], question: str, own: str | None = None) -> list[dict]:
         """Only the deposit rows for the tenure asked about, and the highest or lowest rate worked out in code."""

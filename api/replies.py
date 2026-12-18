@@ -116,6 +116,7 @@ NOT_FOUND = {
     "hinglish": "Mere paas jo AU pages hain, unme ye nahi mila. Kripya seedhe AU se poochein:",
     "hi": "मेरे पास उपलब्ध AU पेजों में यह नहीं मिला। कृपया सीधे AU से पूछें:"}
 CLOSEST = {"en": "The closest page I found:", "hinglish": "Sabse milta-julta page:", "hi": "सबसे मिलता-जुलता पेज:"}
+PAGES_MAY_HELP = {"en": "These AU pages may help:", "hinglish": "AU ke ye pages kaam aa sakte hain:", "hi": "AU के ये पेज मदद कर सकते हैं:"}
 SEE_SOURCE = {
     "en": "See the source page for the exact figure: {}", "hinglish": "Sahi figure ke liye source page dekhein: {}",
     "hi": "सही आंकड़े के लिए स्रोत पेज देखें: {}"}
