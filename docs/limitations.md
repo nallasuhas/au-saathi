@@ -30,7 +30,7 @@ What AU Saathi does not do yet, and what our measurements do not prove.
 
 ## Evaluation
 - **Small benchmark.** 153 questions (122 development, 31 held back). One question is worth 3 to 8 points on the held-back set, so differences of a few points are within noise.
-- **We tuned on the development set.** Its scores are optimistic. The held-back set is the fairer figure (94%). One held-back
+- **We tuned on the development set.** Its scores are optimistic. The held-back set is the fairer figure: **87%** (27 of 31; 95% range 71–95%). One held-back
   question (a107, a misspelt fee question) is no longer a clean test, because a general fix for misspelt account names was made after we saw it fail.
 - **An AI model grades the answers** (`gpt-oss-120b`). We checked it by hand on samples and fixed its instructions twice, which
   changed some scores. We report figures under both the old and new rules where it matters ([evaluation.md](evaluation.md)).
