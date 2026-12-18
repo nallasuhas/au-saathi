@@ -20,6 +20,7 @@ from crawler.config import PROJECT_ROOT
 from . import admin, fake
 from .chat import Assistant
 from .guard import check
+from .limits import Slots
 from .llm import LLM
 from .session import TOKEN_SECONDS, RateLimit, Tokens, allowed_origins, site_keys
 
@@ -31,13 +32,15 @@ _feedback_lock = threading.Lock()
 async def lifespan(app: FastAPI):
     from indexer.index import Searcher
 
+    slots = Slots(int(os.environ.get("MAX_CONCURRENT_ANSWERS") or 8))
     if fake.enabled():  # load tests only: no model calls, nothing billed
         searcher = Searcher()
         searcher.embedder = fake.FakeEmbedder(searcher.table)
-        app.state.assistant = Assistant(searcher, fake.FakeLLM(), log_dir=PROJECT_ROOT / "data" / "logs" / "load")
+        app.state.assistant = Assistant(searcher, fake.FakeLLM(), log_dir=PROJECT_ROOT / "data" / "logs" / "load", slots=slots)
     else:
         log_dir = os.environ.get("SAATHI_LOG_DIR")  # keeps test traffic out of the dashboard's figures
-        app.state.assistant = Assistant(Searcher(), LLM(), log_dir=PROJECT_ROOT / log_dir if log_dir else None)
+        app.state.assistant = Assistant(Searcher(), LLM(), log_dir=PROJECT_ROOT / log_dir if log_dir else None,
+                                         slots=slots)
     yield
 
 

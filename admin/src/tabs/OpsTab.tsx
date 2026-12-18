@@ -4,7 +4,7 @@ import { count, Loading, percent, seconds, Section, Stat, Table, usd } from "../
 
 interface Timing { requests: number; first_p50: number | null; first_p95: number | null; total_p50: number | null; total_p95: number | null; errors: number }
 interface Ops extends Timing {
-  tokens_in: number; tokens_out: number; cost: number; sessions: number; figures_dropped: number; fallbacks: number;
+  tokens_in: number; tokens_out: number; cost: number; sessions: number; figures_dropped: number; fallbacks: number; busy: number;
   by_route: (Timing & { route: string; cost: number })[]; bucket: "hour" | "day"; over_time: { at: string; requests: number }[];
 }
 
@@ -12,6 +12,7 @@ const ROUTE: Record<string, string> = {
   info: "Answered from pages", secure: "Needs login", not_found: "No answer found", ambiguous: "Asked for details", advice: "Investment advice declined",
   out_of_scope: "Off topic", blocked: "Attack refused", fraud: "Fraud help", otp_shared: "Shared a secret code", failed_transaction: "Failed payment help",
   complaint: "Complaint", lost_debit_card: "Lost debit card", lost_credit_card: "Lost credit card", lost_card: "Lost card",
+  busy: "Busy: links and helplines only",
   lost_card_and_phone: "Lost card and phone", lost_phone: "Lost phone",
 };
 
@@ -36,6 +37,7 @@ export function OpsTab(props: TabProps) {
         <Stat label="Full answer, median" value={seconds(data.total_p50)} note={`95% within ${seconds(data.total_p95)}`} />
         <Stat label="Error rate" value={percent(data.errors, data.requests)} note={`${count(data.errors)} failed`} />
         <Stat label="Backup model used" value={percent(data.fallbacks, data.requests)} note={`${count(data.fallbacks)} answers, when the usual model stalled`} />
+        <Stat label="Busy replies" value={percent(data.busy, data.requests)} note={`${count(data.busy)} visitors asked to try again`} />
         <Stat label="Cost per answer" value={data.requests ? usd(data.cost / data.requests) : "–"} note={`${usd(data.cost)} in total, estimated`} />
         <Stat label="Tokens per answer" value={data.requests ? count(Math.round((data.tokens_in + data.tokens_out) / data.requests)) : "–"}
           note={`${count(data.tokens_in)} in, ${count(data.tokens_out)} out`} />

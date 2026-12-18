@@ -942,3 +942,47 @@ def test_links_come_from_keyword_search_when_nothing_was_found_yet():
     assert "/p1" not in a._without_model("Sorry", "Which mutual fund should I buy?", "en")  # no pick by accident
     a.searcher.keyword_hits = None  # broken index
     assert a._without_model("Sorry", "annual fee", "en").endswith(CONTACT_URL)
+
+
+# ---------- busy: a limit on simultaneous answers ----------
+
+
+@pytest.mark.parametrize("lang, words", [("en", "I'm helping many"), ("hinglish", "Abhi bahut log"), ("hi", "अभी बहुत लोग")])
+def test_when_all_slots_are_taken_the_visitor_gets_a_busy_reply_with_links(lang, words):
+    from api.limits import Slots
+
+    llm = FakeLLM(answer="It is INR 349 [1].")
+    a = Assistant(FakeSearcher(PAGES), llm, slots=Slots(1, wait=0.05))
+    assert a.slots.take()  # someone else's answer is being written
+    events = list(a.chat("s", "annual fee", lang=lang))
+    text = "".join(d["text"] for e, d in events if e == "delta")
+    assert dict(events)["done"]["route"] == "busy" and llm.prompts == []
+    assert text.startswith(words) and "1800 1200 1200" in text and "/p1" in text
+    assert dict(a.chat("s", "I lost my debit card"))["done"]["route"] == "lost_debit_card"  # urgent help never waits
+    a.slots.give()
+    assert dict(a.chat("s", "annual fee"))["done"]["route"] == "info" and a.slots.used == 0
+
+
+def test_a_waiting_visitor_gets_the_slot_that_frees_up():
+    import threading
+
+    from api.limits import Slots
+
+    slots = Slots(1, wait=2)
+    assert slots.take()
+    threading.Timer(0.1, slots.give).start()
+    assert slots.take() and slots.used == 1
+
+
+def test_the_slot_is_given_back_when_the_visitor_leaves_or_models_fail(quick_waits):
+    from api.limits import Slots
+
+    a = Assistant(FakeSearcher([FEE]), FakeLLM(answer="It is INR 349 [1]."), slots=Slots(1))
+    events = a.chat("s", "annual fee")
+    next(events)
+    assert a.slots.used == 1
+    events.close()
+    assert a.slots.used == 0
+    a.llm = StallingLLM(backup_answer=None)
+    list(a.chat("s2", "annual fee"))
+    assert a.slots.used == 0

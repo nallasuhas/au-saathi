@@ -22,6 +22,7 @@ from crawler.config import PROJECT_ROOT
 from . import replies, router
 from .guard import check
 from .hedge import first_result, first_stream
+from .limits import Slots
 from .llm import Usage, cost_usd
 from .script import INSIST, in_script
 from .numbers_guard import CITATION, Sentences, cited, lend_citations, recite, supported
@@ -116,8 +117,9 @@ def iter_late(make) -> Iterator[str]:
 
 
 class Assistant:
-    def __init__(self, searcher: Any, llm: Any, log_dir: Path | None = None):
+    def __init__(self, searcher: Any, llm: Any, log_dir: Path | None = None, slots: Slots | None = None):
         self.searcher, self.llm, self.log_dir = searcher, llm, log_dir or LOG_DIR
+        self.slots = slots  # only the live API has a limit; benchmarks set their own pace
         self.trace: Callable[[list[dict]], None] | None = None  # the benchmark looks at the passages here
         self.fixed = replies.FixedReplies(searcher)
         self.sessions = Sessions()
@@ -169,6 +171,14 @@ class Assistant:
 
     def chat(self, session_id: str, message: str, lang: str | None = None) -> Iterator[Event]:
         """Yields (event, data): meta, then delta pieces, then citations, then done."""
+        held: list[Slots] = []
+        try:
+            yield from self._turn(session_id, message, lang, held)
+        finally:  # also when the visitor leaves in the middle of an answer
+            for slots in held:
+                slots.give()
+
+    def _turn(self, session_id: str, message: str, lang: str | None, held: list[Slots]) -> Iterator[Event]:
         start = time.monotonic()
         stages: dict[str, float] = {}
         usage: list[Usage] = []
@@ -205,7 +215,16 @@ class Assistant:
                     text, sources = self.fixed.for_rule(route, lang)
                     cites = [citation(n, s) for n, s in enumerate(sources, 1)]
                     yield delta(text)
+            elif self.slots and not self.slots.take():
+                route = "busy"
+                log.warning("Busy: all %d answer slots are in use", self.slots.limit)
+                yield "meta", {"route": route, "lang": lang}
+                for text in warning:
+                    yield delta(text)
+                yield delta(self._without_model(replies.BUSY[lang], question, lang))
             else:
+                if self.slots:
+                    held.append(self.slots)
                 # Search with the customer's own words while the router thinks. A follow-up has to wait,
                 # because "and for 2 years?" means nothing on its own.
                 # If the passages look relevant, the answer is drafted at the same time too.

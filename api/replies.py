@@ -133,6 +133,10 @@ FAILED = {
     "en": "Sorry, I can't answer right now. Please try again in a minute, or contact AU:",
     "hinglish": "Maaf kijiye, abhi jawab nahi de pa raha. Ek minute baad phir try karein, ya AU se sampark karein:",
     "hi": "माफ़ कीजिए, अभी जवाब नहीं दे पा रहा। एक मिनट बाद फिर कोशिश करें, या AU से संपर्क करें:"}
+BUSY = {
+    "en": "I'm helping many people right now. Please try again in a moment, or contact AU:",
+    "hinglish": "Abhi bahut log sawaal pooch rahe hain. Kripya thodi der baad phir try karein, ya AU se sampark karein:",
+    "hi": "अभी बहुत लोग सवाल पूछ रहे हैं। कृपया थोड़ी देर बाद फिर कोशिश करें, या AU से संपर्क करें:"}
 
 _RULES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {  # opening, steps, helplines
     "lost_debit_card": ("lost", ("debit",), ("banking",)),

@@ -26,7 +26,7 @@ def follow_ups(route: str, lang: str, question: str, cites: list[dict]) -> list[
         options = _FEES
     elif route == "info" and any("fixed-deposit-interest" in c["url"] for c in cites):
         options = _RATES
-    elif route.startswith(("lost", "fraud", "otp", "failed", "complaint", "error")):
+    elif route.startswith(("lost", "fraud", "otp", "failed", "complaint", "error", "busy")):
         return []  # an urgent reply should not be followed by distractions
     else:
         options = _OTHER
