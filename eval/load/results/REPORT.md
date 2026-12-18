@@ -45,6 +45,28 @@ question a second, the hosted model service is the limit, not our server.
 a provider `api/llm.py` already supports), a second provider as fallback, and a queue that tells visitors when the assistant is busy
 instead of letting their requests time out.
 
+## 4. Rerun on 18 Dec, with the cap, circuit breaker and backup model
+Same test: 20 visitors, 2 minutes, real models (`real_20_v2*`). Model cost about USD 0.29.
+
+| Run | Questions | Answered | By the backup model | Busy reply | Failed | First words, median / 95th |
+|---|---|---|---|---|---|---|
+| 16 Dec, after the fix | 117 | 66 | not built | not built | 51 (44%) | 9.2 s / 13 s |
+| 18 Dec | 177 | 175 | 2 of the 175 | 2 | **0** | **2.9 s / 6.7 s** |
+
+The provider may also have been less busy on 18 Dec, so not all of the gain is ours. On the same day, with no cap, 10 of 48 answers failed
+at 24 at once.
+
+How the cap of 8 was chosen (real models, 18 Dec, no cap, 8 to 48 answers at each level):
+
+| At once | Failed | Backup used | First words, median / 95th |
+|---|---|---|---|
+| 2 | 0 of 8 | 0 | 3.5 s / 4.0 s |
+| 4 | 0 of 8 | 0 | 3.4 s / 4.1 s |
+| **8** | 0 of 16 | 0 | 4.1 s / 6.9 s |
+| 12 | 0 of 24 | 6 | 4.8 s / 10.2 s |
+| 16 | 0 of 32 | 11 | 6.1 s / 13.7 s |
+| 24 | 10 of 48 | 3 | 8.8 s / 16.3 s |
+
 ## Limits of this test
 - One laptop ran both the load generator and the API, so they competed for CPU.
 - One API process. Rate-limit counts live in that process; several processes would need a shared store such as Redis.

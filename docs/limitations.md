@@ -24,9 +24,11 @@ What AU Saathi does not do yet, and what our measurements do not prove.
 
 ## Speed and scale
 - Answers start in about 2 seconds at the median, but that depends on the shared hosted model service. On 16 Dec it timed out for
-  single questions in the morning, and with 20 simultaneous visitors it slowed sharply and returned errors (see
-  `eval/load/results/REPORT.md`). Real traffic needs reserved model capacity.
-- Rate limits and conversation memory live in one process. Several API copies need a shared store such as Redis.
+  single questions in the morning, and with 20 simultaneous visitors 44% of questions failed. With the cap, backup model and breaker, a
+  rerun on 18 Dec had no failures in 177 questions (`eval/load/results/REPORT.md`), but the provider may also have been less busy that day.
+  Real traffic needs reserved model capacity.
+- The usual and the backup model run on the same provider. If all of it is down, visitors get helplines and links, not answers.
+- Rate limits, the answer cap, breakers, the daily spend count and conversation memory live in one process. Several API copies need a shared store such as Redis.
 
 ## Evaluation
 - **Small benchmark.** 153 questions (122 development, 31 held back). One question is worth 3 to 8 points on the held-back set, so differences of a few points are within noise.

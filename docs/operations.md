@@ -29,7 +29,7 @@ The admin dashboard (`admin/`, see the README) reads the same files the API writ
 | First words, 95th percentile | above 6 s over 10 minutes |
 | Model provider errors or timeouts | above 5% over 5 minutes |
 | Crawl | no successful refresh for 3 days, or a "blocked" run |
-| Spend | daily model cost above budget |
+| Spend | daily model cost above budget (the hard stop itself is built, see Scaling) |
 | Fixed replies out of date | any, from `/v1/health` |
 
 ## Cost per answer
@@ -42,8 +42,21 @@ At 10,000 questions a day that is about USD 9 a day in model costs. Fixed replie
 - The API keeps no state apart from rate-limit counters and short conversation memory, so it can run as several copies
   behind a load balancer once those move to a shared store (DynamoDB or Redis).
 - **Load test** (`eval/load/results/REPORT.md`): with fake models, one process served 200 simulated visitors (13 questions a second)
-  with no errors, adding about 0.3 s at the median. With the real hosted models, 20 visitors made the shared model service slow
-  down sharply and return errors. **The model provider is the bottleneck**, so the finale needs a less shared model endpoint.
+  with no errors, adding about 0.3 s at the median. With the real hosted models, 20 visitors on 18 Dec asked 177 questions:
+  175 answered (2 by the backup model), 2 told we were busy, none failed (44% failed on 16 Dec, before these protections).
+  **The model provider is still the bottleneck**, so the finale needs a less shared model endpoint.
+- **At most 8 answers at once** (`MAX_CONCURRENT_ANSWERS`, `api/limits.py`). Past that a visitor waits up to 2 seconds, then gets a
+  "busy" reply with helplines and links. Why 8: in a test of 2 to 24 at once, first words stayed near 4 s at the median up to 8, the
+  backup model was needed from 12, and 10 of 48 answers failed at 24. Urgent help (lost card, fraud) never waits.
+- **Circuit breaker.** A model, or the embedding service, that fails 3 of its last 6 calls within 60 seconds is skipped for 60
+  seconds, then gets one trial call. In a simulated total outage, replies took 12.5 to 20 s before it opened (3 questions) and under
+  0.1 s after. Its state is on the Operations tab, under "Right now".
+- **Links when no model can answer.** The apology then also lists up to 3 matching AU pages from local keyword search. A
+  question in Hindi letters usually matches no English page, so it gets helplines only.
+- **Daily spend stop** (`DAILY_SPEND_LIMIT_USD`, default 3, India time). Past it, visitors get links and helplines only until
+  midnight. The count is kept in `data/live_spend.json`. Stopped copies of a call are counted by an estimate of their prompt.
+  Benchmarks are not counted or stopped.
+- **Shutdown.** On stop, answers being written get 25 seconds to finish (tested in the container).
 - **When the model provider stalls,** the answer is handed to a backup model after 8 seconds of silence (`ANSWER_FALLBACK_MODEL`,
   `FALLBACK_WAIT_S`). Each use is logged (`fallback_used` in the chat log) and counted on the dashboard's Operations tab
   ("Backup model used"). Tested on 17 Dec 2026 with the usual model switched off: cited answers from the backup, first words in about 5 s.

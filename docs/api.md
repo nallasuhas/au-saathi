@@ -49,6 +49,7 @@ data: {"request_id": "b96549d46b4a", "route": "info", "first_words_ms": 2062, ..
 | 401 | `session_expired` | Token missing, forged, expired or from another site. The widget starts a new session |
 | 403 | `site_not_allowed` | Unknown site key or origin |
 | 422 | | Message empty or longer than 1,000 characters |
+| 413 | `too_large` | Request body over 16 KB |
 | 429 | `too_many_requests` | Rate limit. Has `Retry-After` and a message in English, Hindi and Hinglish |
 
 If a model fails during an answer, the stream still ends normally with an apology and the bank's helpline numbers, and `route` is `error:<kind>`.
@@ -66,4 +67,5 @@ Without one the endpoints answer 503 `admin_off`, a wrong token gets 401, and re
 | `GET gaps` | Questions with no answer or a weak match, grouped by topic |
 | `GET feedback`, `POST feedback/review` | Feedback queue, and marking an item as reviewed |
 | `GET scorecards`, `GET scorecards/{run}` | Benchmark runs and their HTML scorecard |
+| `GET live` | Breaker states, answers being written and their limit, model cost today and its limit |
 | `GET ops?days=7` | Requests, latency percentiles, error rate, tokens and cost |

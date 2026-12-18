@@ -10,6 +10,7 @@ source for every sentence.** Built for AUreka 2026, UC1 AI Discovery.
 - **Answers, not links.** "fd pe byaj kitna milega 2 sal ka senior citizen" gets "7.75% p.a., yield 7.98%" with the page it came from and the date that page was checked.
 - **Never makes up a figure.** The Numbers Guard checks every rate and fee against the passage it cites; an unbacked figure is removed and the source link shown instead.
 - **Stays fresh.** AU revised FD rates on 16 Dec 2026; the change was detected and the new rates were served the same day. The dashboard shows what changed, and where AU's pages disagree with each other.
+- **Keeps helping under pressure.** At most 8 answers are written at once; past that, visitors get a "busy" reply. A model that keeps failing is skipped for a minute. When no model can answer, or the daily spend limit is reached, the reply still gives helplines and the best matching AU pages.
 - **Knows its limits.** Not on AU's pages: says so and gives the official helpline. Account actions (lost card, fraud, transfers): the right channel, never a claim to have done it. No investment advice. Prompt injection and requests for OTPs or card numbers are refused, and such numbers are masked before anything is logged.
 - **Keeps answering when the model stalls.** If the usual answer model is silent for 8 seconds or fails, a second model
   (DeepSeek-V4-Pro) answers, still checked by the Numbers Guard; if both fail, a polite message with the helpline.
@@ -94,7 +95,8 @@ AU's site blocks automated crawling, so the repository carries the 303 pages we 
 | `pip install -r requirements.txt -c constraints.txt` | `pip install -r requirements.txt -c constraints.txt` |
 | `python -m pytest -q` | `python -m pytest -q` |
 
-`pytest` runs all 219 Python tests offline (no key, no network) in about 20 seconds.
+`pytest` runs all 263 Python tests offline (no key, no network) in about 20 seconds. GitHub Actions
+runs the same tests, the 16 widget tests and the dashboard build on every push (`.github/workflows/tests.yml`).
 
 **2. Settings.** Copy `.env.example` to `.env` (`copy .env.example .env` on Windows, `cp .env.example .env` elsewhere) and paste your
 key after `NEBIUS_API_KEY=`. The models are already filled in. `python -m api.llm_check` gives a test answer.
