@@ -25,7 +25,7 @@ repository yet.
 | 12 | Monitoring and operational approach | [operations.md](operations.md); admin dashboard in `admin/` ([screenshot](screenshots/admin-ops.png)) | Done. Alerting is planned for AWS, not built |
 | 13 | Known limitations and recommended improvements | [limitations.md](limitations.md), [README.md](../README.md#honest-limits) | Done |
 | 14 | Recorded demonstration | [Demo video, 7 min 49 s](https://github.com/nallasuhas/au-saathi/releases/download/v1.0-round3/AU-Saathi-demo.mp4) (GitHub release `v1.0-round3`). In writing: [demo-transcript.md](demo-transcript.md) (12 conversations, word for word, from `python -m eval.demo.run_demo`) and `docs/screenshots/` | Done |
-| 15 | Final presentation and live demonstration | The pitch deck goes in as `docs/AU-Saathi-pitch.pdf`; live demo follows the quick start | **To add:** the PDF |
+| 15 | Final presentation and live demonstration | Pitch deck: [AU-Saathi-pitch.pdf](AU-Saathi-pitch.pdf) (15 slides); live demo follows the quick start | Deck done; live demo at the finale |
 
 **Controlled testing (organisers' guidance, 17 Dec):** no demo, benchmark or load test contacts AU's site, and the crawler is
 off until AU authorises it (`CRAWL_AUTHORISED`, enforced in the crawl command and the dashboard, with tests); when on it is
@@ -35,8 +35,7 @@ is measured: [architecture.md](architecture.md#what-is-ai-and-what-is-code).
 
 ## Gaps to close before 20 Dec
 
-1. **Final deck (15):** add it as `docs/AU-Saathi-pitch.pdf`.
-2. **Hosted demo (1) and AWS deployment code (2):** either deploy the API image to the AWS sandbox and add the deployment files, or say plainly
+1. **Hosted demo (1) and AWS deployment code (2):** either deploy the API image to the AWS sandbox and add the deployment files, or say plainly
    in the deck that the demo runs locally and the AWS design is a plan.
 
 ## Reproducing it
