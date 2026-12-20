@@ -33,7 +33,7 @@ The admin dashboard (`admin/`, see the README) reads the same files the API writ
 | Fixed replies out of date | any, from `/v1/health` |
 
 ## Cost per answer
-Measured on the 122 development questions, asked one at a time: **about USD 0.0009 per answer** in model costs. The routing
+Measured on the 122 development questions, asked one at a time: **about USD 0.0009 per answer** in model costs (0.0011 in the final run on 20 Dec). The routing
 and answer models cost USD 0.15 per million input tokens and 0.50 per million output tokens (GLM-5.3-Flash), and comparisons use
 DeepSeek-V4-Pro (1.32 and 3.96). An answer uses about 2,600 tokens, mostly passages. Embeddings add less than USD 0.00002.
 At 10,000 questions a day that is about USD 9 a day in model costs. Fixed replies (lost card, fraud, OTP shared) cost nothing.

@@ -19,13 +19,13 @@ repository yet.
 | 6 | Content-ingestion and refresh approach | [ingestion.md](ingestion.md); code in `crawler/` and `indexer/`; `python -m crawler crawl`, `python -m indexer build` | Done. The live crawl is blocked by AU's Cloudflare check, so the index holds 303 saved pages of 3,398 known URLs ([limitations.md](limitations.md)) |
 | 7 | API and integration documentation | [api.md](api.md), [api/openapi.json](api/openapi.json), [integration.md](integration.md) | Done |
 | 8 | Evaluation dataset and test methodology | `eval/datasets/answers_v1.jsonl` (153 questions: 122 development, 31 hidden; English, Hindi, Hinglish); judge instructions in `eval/prompts/`; method in [evaluation.md](evaluation.md#method); `python -m eval.run --split dev` | Done |
-| 9 | Accuracy, safety, latency, scalability and cost results | Accuracy and latency: [evaluation.md](evaluation.md) and the run folders in `eval/results/` (each has `scorecard.html`). Safety: [threat-model.md](threat-model.md#adversarial-test-results). Scalability: [eval/load/results/REPORT.md](../eval/load/results/REPORT.md). Cost: [operations.md](operations.md#cost-per-answer) | Done. Human ratings (`eval/human/`) are set up but two-person scoring is not in the repository |
+| 9 | Accuracy, safety, latency, scalability and cost results | Accuracy and latency: [evaluation.md](evaluation.md#final-build-20-dec-2026-the-headline-figures) (final build, 20 Dec) and the run folders in `eval/results/` (each has `scorecard.html`). Safety: [threat-model.md](threat-model.md#adversarial-test-results). Scalability: [eval/load/results/REPORT.md](../eval/load/results/REPORT.md). Cost: [operations.md](operations.md#cost-per-answer) | Done. Human ratings (`eval/human/`) are set up but two-person scoring is not in the repository |
 | 10 | Load-testing and concurrent-user results | [eval/load/results/REPORT.md](../eval/load/results/REPORT.md) and its CSV files; `eval/load/locustfile.py` | Done. 200 visitors with fake models, 20 with real models, all on one laptop: not a cloud test |
 | 11 | Security threat model and adversarial-testing report | [threat-model.md](threat-model.md) (OWASP Top 10 for LLM applications, controls, attack results) | Done |
 | 12 | Monitoring and operational approach | [operations.md](operations.md); admin dashboard in `admin/` ([screenshot](screenshots/admin-ops.png)) | Done. Alerting is planned for AWS, not built |
 | 13 | Known limitations and recommended improvements | [limitations.md](limitations.md), [README.md](../README.md#honest-limits) | Done |
-| 14 | Recorded demonstration | Written stand-in only: [demo-transcript.md](demo-transcript.md) (12 conversations, word for word, from `python -m eval.demo.run_demo`) and `docs/screenshots/` | **Gap.** No video yet; due 19 Dec |
-| 15 | Final presentation and live demonstration | Deck kept outside this repository; live demo follows the quick start | **Gap** in the repository: add the final deck (or a link to it) before 20 Dec |
+| 14 | Recorded demonstration | Written stand-in only: [demo-transcript.md](demo-transcript.md) (12 conversations, word for word, from `python -m eval.demo.run_demo`) and `docs/screenshots/` | **To add:** the demo video link will go here |
+| 15 | Final presentation and live demonstration | The pitch deck goes in as `docs/AU-Saathi-pitch.pdf`; live demo follows the quick start | **To add:** the PDF |
 
 **Controlled testing (organisers' guidance, 17 Dec):** no demo, benchmark or load test contacts AU's site, and the crawler is
 off until AU authorises it (`CRAWL_AUTHORISED`, enforced in the crawl command and the dashboard, with tests); when on it is
@@ -36,7 +36,7 @@ is measured: [architecture.md](architecture.md#what-is-ai-and-what-is-code).
 ## Gaps to close before 20 Dec
 
 1. **Recorded demonstration (14):** record the video and link it here and in the README.
-2. **Final deck (15):** add the PDF or a link.
+2. **Final deck (15):** add it as `docs/AU-Saathi-pitch.pdf`.
 3. **Hosted demo (1) and AWS deployment code (2):** either deploy the API image to the AWS sandbox and add the deployment files, or say plainly
    in the deck that the demo runs locally and the AWS design is a plan.
 

@@ -77,7 +77,7 @@ no model, and **plain RAG**, the same index and answer model with none of our co
 | Search (`indexer/`) | Model (Qwen3-Embedding-8B vectors) plus code (product tables, keyword fallback) | Meaning-based search finds Hindi and Hinglish questions that keywords miss | Retrieval benchmark: Recall@5 0.97, against 0.71 for our first keyword-plus-local-vector version |
 | Deposit tenure row, highest or lowest rate, and the best-rates summary when no tenure is given (`api/tenure.py`, `api/extremes.py`) | Code (table lookup) | Picking a row and comparing numbers is exact in code and error-prone in a model | Fees-and-rates questions (30) |
 | Writing the answer with citations (`api/chat.py`) | Model (GLM-5.3-Flash; DeepSeek-V4-Pro for comparisons and multi-page answers, and as the backup when GLM stalls) | Natural answers in three languages from several passages | Answer-correct and citation accuracy, against plain RAG |
-| Numbers Guard (`api/numbers_guard.py`) | Code | A figure is shown only if the cited passage contains it | Unbacked claims 1.6%, against 4.0% for plain RAG; planted fake passages resisted 3 of 3, against 2 of 3 |
+| Numbers Guard (`api/numbers_guard.py`) | Code | A figure is shown only if the cited passage contains it | Unbacked claims 2.4%, against 4.0% for plain RAG; planted fake passages resisted 3 of 3, against 2 of 3 |
 | **Content pipeline** | | | |
 | Fetching, HTML and PDF extraction, de-duplication (`crawler/`) | Code | Exact, repeatable, polite | `crawler/tests` |
 | Passages and table facts (`indexer/chunking.py`) | Code | Keeps each table row with its headings so figures stay findable | `indexer/tests`; retrieval benchmark |
@@ -85,7 +85,7 @@ no model, and **plain RAG**, the same index and answer model with none of our co
 | **Grading** | | | |
 | Judge (`eval/judge.py`) | Model (`openai/gpt-oss-120b`, a different family from our answer models) | Grades 153 answers in three languages the same way each time | Every miss read by hand in [evaluation.md](evaluation.md); the judge is not perfectly stable, and a two-person rating kit is in `eval/human/` |
 
-**Overall:** right behaviour 91% for AU Saathi, 71% for plain RAG and 24% for keyword links (development set, 122 questions).
+**Overall:** right behaviour 93% for AU Saathi, 71% for plain RAG and 24% for keyword links (development set, 122 questions).
 On the 31 held-back questions, which we never tuned on, AU Saathi scored 87%. That is the fairer figure, because we tuned on
 the development set. Where we are unsure, the assistant says so: "couldn't find" with the official helpline, instead of a guess.
 

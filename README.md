@@ -21,13 +21,16 @@ source for every sentence.** Built for AUreka 2026, UC1 AI Discovery.
 
 ## Results (benchmark of 153 questions, graded against AU's pages)
 
+AU Saathi: final build, 20 Dec 2026. The two comparison systems: 16 Dec.
+
 | | AU Saathi | Plain RAG (same index and model) | Keyword search links |
 |---|---|---|---|
-| Right behaviour, development set (122) | **91%** (111 of 122; 95% range 85–95%) | 71% | 24% |
-| Right behaviour, hidden set (31, run once, never tuned on) | **87%** (27 of 31; 95% range 71–95%) | | |
-| Unbacked claims | 1.6% | 4.0% | |
+| Right behaviour, development set (122) | **93%** (113 of 122; 95% range 87–96%) | 71% | 24% |
+| Right behaviour, hidden set (31, run only at milestones, never tuned on) | **87%** (27 of 31; 95% range 71–95%) | | |
+| Unbacked claims, development set | 2.4% | 4.0% | |
 | First words, median | 2.2 s | 1.2 s | |
 
+During the final run Nebius's embedding service timed out, so 46 of the 122 development answers were searched by keyword only. They are counted as they came.
 The ranges are 95% Wilson intervals. The hidden set is small, so its range is wide: only more held-back questions would narrow it, and scoring by two human raters
 would check the AI judge's grading.
 Every miss is read by hand in [docs/evaluation.md](docs/evaluation.md): most are grading mistakes or places where AU's own pages

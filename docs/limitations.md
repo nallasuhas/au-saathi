@@ -18,7 +18,8 @@ What AU Saathi does not do yet, and what our measurements do not prove.
   highest rate or lowest fee are given.
 - **Numbers Guard checks figures, not meaning.** It proves every figure in an answer is in its cited passage, but not that it is
   in the right row or that the surrounding words are right. Code picks the row only for deposit tenures and highest or lowest rates.
-- **Hindi is the weakest language** (92% right behaviour on development questions, against 96% English and 97% Hinglish).
+- **Hindi has been the weakest language in earlier runs.** In the final run the three are close (development: English 92%, Hindi 92%, Hinglish 95%), but one
+  question moves a language by 2 to 3 points.
 - **Three languages only:** English, Hindi and Hinglish. Other Indian languages were not tested.
 - **Conversation memory is short** (the last few turns, in one process) and is lost when the API restarts.
 
@@ -30,9 +31,12 @@ What AU Saathi does not do yet, and what our measurements do not prove.
 - The usual and the backup model run on the same provider. If all of it is down, visitors get helplines and links, not answers.
 - Rate limits, the answer cap, breakers, the daily spend count and conversation memory live in one process. Several API copies need a shared store such as Redis.
 
+- The embedding service can fail too: on 20 Dec it timed out for about 4 minutes during our final benchmark. Keyword search took over, but two-part
+  questions were answered less completely.
+
 ## Evaluation
 - **Small benchmark.** 153 questions (122 development, 31 held back). One question is worth 3 to 8 points on the held-back set, so differences of a few points are within noise.
-- **We tuned on the development set.** Its scores are optimistic. The held-back set is the fairer figure: **87%** (27 of 31; 95% range 71–95%). One held-back
+- **We tuned on the development set.** Its scores are optimistic. The held-back set is the fairer figure: **87%** (27 of 31; 95% range 71–95%; final build, 20 Dec). One held-back
   question (a107, a misspelt fee question) is no longer a clean test, because a general fix for misspelt account names was made after we saw it fail.
 - **An AI model grades the answers** (`gpt-oss-120b`). We checked it by hand on samples and fixed its instructions twice, which
   changed some scores. We report figures under both the old and new rules where it matters ([evaluation.md](evaluation.md)).
