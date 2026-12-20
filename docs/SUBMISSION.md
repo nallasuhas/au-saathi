@@ -1,5 +1,7 @@
 # Submission checklist
 
+**Team ABC:** Suhas N, Harsha Vardhan, Yaswanth, Sai Sankar
+
 Each of the 15 deliverables in the organiser brief (section 7), and where it is in this repository. Checked against a fresh clone
 on 17 Dec 2026: following the [README quick start](../README.md#quick-start-a-working-demo-from-a-fresh-clone-about-10-minutes),
 the tests pass, the index builds from `snapshot/`, and the widget demo answers with sources.

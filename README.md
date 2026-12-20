@@ -3,6 +3,8 @@
 **A website assistant for AU Small Finance Bank that answers in English, Hindi and Hinglish, only from AU's own public pages, with a
 source for every sentence.** Built for AUreka 2026, UC1 AI Discovery.
 
+**Team ABC:** Suhas N, Harsha Vardhan, Yaswanth, Sai Sankar. This is a hackathon prototype, not an official AU Small Finance Bank service.
+
 ![AU Saathi answering an FD rate question with sources](docs/screenshots/widget-desktop.png)
 
 ## What it does
@@ -143,6 +145,16 @@ folders (about 480 MB) stay outside the repository; the snapshot is their extrac
 - The organiser brief and the raw site audit lived beside this repository on the team's machine (`../reference/`, `../site-audit/`) and are not in it.
 - Demo: `python -m eval.demo.run_demo` (12 scenes, real models). Screenshots: `node eval/demo/screens.mjs`.
 
+## Third-party content
+
+`snapshot/au-pages-2026-12-16.tar.gz`, the saved benchmark results (`eval/results/`) and the crawler test pages
+(`crawler/tests/fixtures/`) contain text from AU Small Finance Bank's public website (www.au.bank.in), © AU Small Finance Bank.
+
+- It is included only so the judges can rebuild the search index and reproduce the evaluation.
+- It is not part of this repository's own code, and nothing here gives permission to reuse it.
+- It was taken from AU's public pages: 245 in a read-only visit on 8 Dec 2026, and 58 saved by hand in a browser on 16 Dec 2026.
+- We will remove it if AU asks.
+
 ## Layout
 
 | Folder | Owner role | What lives here |
@@ -152,7 +164,7 @@ folders (about 480 MB) stay outside the repository; the snapshot is their extrac
 | `widget/` | C. Frontend and voice | Web component, script-tag build and npm package, voice input |
 | `admin/` | C. Frontend and voice | Admin dashboard: crawl status, conflict radar, content gaps, feedback queue, scorecard |
 | `eval/` | D. Eval, safety and infra | Benchmark datasets, harness (`python -m eval.run`), judge, load tests, results |
-| `docs/` | everyone | Plan, deliverables checklist, architecture, API docs, threat model, reports |
+| `docs/` | everyone | Submission checklist, architecture, API docs, threat model, reports |
 | `data/` | A | Crawl output, extracted pages and the search index (not committed; rebuilt by the quick start) |
 | `infra/` | D. Eval, safety and infra | Dockerfiles and the API start script; `docker-compose.yml` is at the root |
 | `snapshot/` | A | The 303 extracted pages we hold, 0.6 MB, so a fresh clone can build the index |
