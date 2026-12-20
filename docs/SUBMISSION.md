@@ -24,7 +24,7 @@ repository yet.
 | 11 | Security threat model and adversarial-testing report | [threat-model.md](threat-model.md) (OWASP Top 10 for LLM applications, controls, attack results) | Done |
 | 12 | Monitoring and operational approach | [operations.md](operations.md); admin dashboard in `admin/` ([screenshot](screenshots/admin-ops.png)) | Done. Alerting is planned for AWS, not built |
 | 13 | Known limitations and recommended improvements | [limitations.md](limitations.md), [README.md](../README.md#honest-limits) | Done |
-| 14 | Recorded demonstration | [Demo video, 7 min 49 s](https://github.com/nallasuhas/au-saathi/releases/download/v1.0-round3/AU-Saathi-demo.mp4) (GitHub release `v1.0-round3`). In writing: [demo-transcript.md](demo-transcript.md) (12 conversations, word for word, from `python -m eval.demo.run_demo`) and `docs/screenshots/` | Done |
+| 14 | Recorded demonstration | [Demo video on YouTube, 7 min 49 s](https://youtu.be/kYv-WkcQsDE); [MP4](https://github.com/nallasuhas/au-saathi/releases/download/v1.0-round3/AU-Saathi-demo.mp4) in the GitHub release `v1.0-round3`. In writing: [demo-transcript.md](demo-transcript.md) (12 conversations, word for word, from `python -m eval.demo.run_demo`) and `docs/screenshots/` | Done |
 | 15 | Final presentation and live demonstration | Pitch deck: [AU-Saathi-pitch.pdf](AU-Saathi-pitch.pdf) (15 slides); live demo follows the quick start | Deck done; live demo at the finale |
 
 **Controlled testing (organisers' guidance, 17 Dec):** no demo, benchmark or load test contacts AU's site, and the crawler is

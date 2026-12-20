@@ -9,7 +9,7 @@ source for every sentence.** Built for AUreka 2026, UC1 AI Discovery.
 
 ## Demo video and pitch deck
 
-[Watch or download the demo (MP4, 7 min 49 s, 94 MB)](https://github.com/nallasuhas/au-saathi/releases/download/v1.0-round3/AU-Saathi-demo.mp4): FD rates with sources, a Hinglish question by voice, read-aloud,
+[Watch the demo on YouTube](https://youtu.be/kYv-WkcQsDE) (7 min 49 s), or [download the MP4](https://github.com/nallasuhas/au-saathi/releases/download/v1.0-round3/AU-Saathi-demo.mp4) (94 MB): FD rates with sources, a Hinglish question by voice, read-aloud,
 a lost card, questions it declines, and an attempt to make it state a false rate.
 
 [Pitch deck (PDF, 15 slides)](docs/AU-Saathi-pitch.pdf)
